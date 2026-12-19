@@ -1,0 +1,62 @@
+[
+  {
+    "id": "GR-01",
+    "description": "Exact match",
+    "transcript": "I love English",
+    "answer": "I love English"
+  },
+  {
+    "id": "GR-02",
+    "description": "Case insensitive",
+    "transcript": "I love English",
+    "answer": "i love english"
+  },
+  {
+    "id": "GR-03",
+    "description": "Punctuation differences",
+    "transcript": "Hello, how are you?",
+    "answer": "Hello how are you"
+  },
+  {
+    "id": "GR-04",
+    "description": "Missing word",
+    "transcript": "I really love English",
+    "answer": "I love English"
+  },
+  {
+    "id": "GR-05",
+    "description": "Extra word",
+    "transcript": "I love English",
+    "answer": "I really love English"
+  },
+  {
+    "id": "GR-06",
+    "description": "Repeated word",
+    "transcript": "I love English",
+    "answer": "I love love English"
+  },
+  {
+    "id": "GR-07",
+    "description": "Incorrect word",
+    "transcript": "I love English",
+    "answer": "I like English"
+  },
+  {
+    "id": "GR-08",
+    "description": "Empty answer",
+    "transcript": "I love English",
+    "answer": ""
+  },
+  {
+    "id": "GR-09",
+    "description": "Completely incorrect answer",
+    "transcript": "I love English",
+    "answer": "Today is Monday"
+  },
+  {
+    "id": "GR-10",
+    "description": "Extra whitespace",
+    "transcript": "I love English",
+    "answer": "  I   love   English  "
+  }
+]
