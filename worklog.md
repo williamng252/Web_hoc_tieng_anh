@@ -51,7 +51,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. |Anh Quân | Đang Làm | … |
 
 **File liên quan** · docs/domain-contract.md; src/main/java/vn/edu/hcmute/englishweb/model/
 
