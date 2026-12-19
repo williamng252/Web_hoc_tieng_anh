@@ -20,7 +20,7 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| TEAM-01-OPS | Chuẩn hóa môi trường và cách làm Git cho nhóm. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| TEAM-01-OPS | Chuẩn hóa môi trường và cách làm Git cho nhóm. Bàn giao theo checklist bên dưới. | Anh Quân | Hoàn thành | … |
 
 **File liên quan** · README.md; .gitignore; .env.example; cài đặt repo GitHub
 
@@ -28,9 +28,9 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Cả 5 người mở được /english-web/home trên máy mình.
-- [ ] Mỗi người tạo thử branch/PR và biết cập nhật main.
-- [ ] Thống nhất main giữ bản chạy được, người khác review trước khi merge, không commit mật khẩu/target/.idea.
+- [x] Cả 5 người mở được /english-web/home trên máy mình.
+- [x] Mỗi người tạo thử branch/PR và biết cập nhật main.
+- [x] Thống nhất main giữ bản chạy được, người khác review trước khi merge, không commit mật khẩu/target/.idea.
 
 Task điều phối: một người nhận chính, cả nhóm xác nhận đã chạy được. Không tạo thêm repo riêng cho mỗi thành viên.
 
