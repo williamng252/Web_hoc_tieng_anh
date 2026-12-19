@@ -113,7 +113,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| QA-01-QA | Chuẩn bị dữ liệu mẫu và checklist kiểm thử. Bàn giao theo checklist bên dưới. | Thành Huy | Đang Làm | … |
+| QA-01-QA | Chuẩn bị dữ liệu mẫu và checklist kiểm thử. Bàn giao theo checklist bên dưới. | Thành Huy | Hoàn thành | … |
 
 **File liên quan** · src/test/resources/; docs/test-cases.md
 
