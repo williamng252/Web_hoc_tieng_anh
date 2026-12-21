@@ -205,7 +205,7 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. |Minh Quân | Đang làm | … |
 
 **File liên quan** · .github/workflows/build.yml; .github/pull_request_template.md
 
@@ -325,8 +325,8 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | … | Chưa nhận | … |
-| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | Minh Quân | Đang làm | … |
+| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Đang làm | … |
 
 **File liên quan** · ProfileServlet; UserService; UserDao; views/profile/
 
