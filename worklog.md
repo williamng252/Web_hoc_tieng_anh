@@ -175,7 +175,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|------------|----------|---|
+|---|---|------------|----------|---|       
 | DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm | … |
 
 **File liên quan** · config/ hoặc util/ConnectionFactory.java; DAO base nếu cần; README.md
