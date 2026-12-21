@@ -143,8 +143,8 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| DB-01-BE | Thiết kế và tạo schema PostgreSQL. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|-----------|---|
+| DB-01-BE | Thiết kế và tạo schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm  | … |
 
 **File liên quan** · database/001_init.sql; database/README.md; ERD
 
@@ -175,8 +175,8 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|----------|---|
+| DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm | … |
 
 **File liên quan** · config/ hoặc util/ConnectionFactory.java; DAO base nếu cần; README.md
 
