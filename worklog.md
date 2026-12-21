@@ -82,7 +82,7 @@ M0 · Nền tảng · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| UI-01-FE | Dựng layout JSP và CSS dùng chung. Bàn giao theo checklist bên dưới. | Thành Huy | Đang Làm | … |
+| UI-01-FE | Dựng layout JSP và CSS dùng chung. Bàn giao theo checklist bên dưới. | Nhựt Quân | Đang Làm | … |
 
 **File liên quan** · WEB-INF/views/common/; assets/css/; assets/js/; home.jsp
 
