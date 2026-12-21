@@ -104,7 +104,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Chuẩn bị SRT hợp lệ ≥3 đoạn và các file rỗng/sai timestamp/nhiều dòng/có BOM.
-- Soạn cặp transcript và câu trả lời có viết hoa, dấu câu, thiếu/thừa/lặp từ.
+- Soạn ca nhập từng từ đúng/sai, thử lại, khác hoa/thường, dấu câu, nhập thừa nhiều từ, Hiện từ, Hiện toàn bộ đoạn; ghi expected cursor, mặt nạ và điểm theo domain-contract.md.
 - Viết kịch bản hai user cùng học một bài, refresh, học lại và kiểm tra quyền.
 - Dùng nội dung tự soạn hoặc có quyền sử dụng; không đưa mật khẩu thật vào fixture.
 
@@ -124,7 +124,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 - [ ] Có checklist để người làm parser, chấm bài và DAO tái sử dụng.
 - [ ] Phân biệt ca sẽ kiểm thử với ca đã chạy; chưa đánh dấu pass khi chức năng chưa tồn tại.
 
-Phù hợp người muốn bắt đầu từ kiểm thử/tài liệu. Kết quả chấm chính thức phải cập nhật theo CORE-01.
+Phù hợp người muốn bắt đầu từ kiểm thử/tài liệu. Kết quả chấm chính thức theo cơ chế từng từ trong domain-contract.md; Huy cập nhật PR QA-01.
 
 ### Story DB-01 · Thiết kế và tạo schema PostgreSQL
 
@@ -134,7 +134,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Tạo users, lessons, listening_segments, listening_attempts, attempt_answers, vocabulary_cards, pets và study_streaks.
+- Tạo users, lessons, listening_segments, listening_attempts, attempt_answers, vocabulary_cards, pets và study_streaks. Lưu current_word_index, revealed_word_count và nguồn mở từng từ trong attempt_answers để resume và tính điểm.
 - Lesson có created_by; một video có thể xuất hiện trong nhiều bài đăng độc lập.
 - Định nghĩa PK/FK, email không trùng khác hoa/thường, thứ tự segment duy nhất trong bài và câu trả lời thuộc đúng lesson của attempt.
 - Cho phép user học lại cùng bài; không đặt UNIQUE(user_id, lesson_id) trên attempt.
@@ -469,7 +469,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Nhúng video bằng YouTube IFrame Player API; nhận video ID và timestamp từ DTO.
-- Phát từ startSeconds, dừng ở endSeconds, nghe lại và chuyển đoạn đúng trạng thái.
+- Phát từ startSeconds, dừng ở endSeconds, nghe lại và chuyển đoạn đúng trạng thái. Hiển thị mặt nạ từ, ô nhập từng từ, nút Hiện từ và Hiện toàn bộ đoạn theo phản hồi server.
 - Xử lý video không nhúng được, tải lỗi và player chưa sẵn sàng.
 
 **Task để nhận**
@@ -487,7 +487,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 - [ ] Ít nhất 3 đoạn phát/nghe lại đúng khoảng thời gian.
 - [ ] Bấm nhanh/chuyển đoạn không để video tiếp tục ở đoạn cũ.
 - [ ] Có thông báo rõ khi video không khả dụng.
-- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01.
+- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01. Nhập sai giữ nguyên vị trí; gợi ý mở đúng phạm vi và không tăng điểm.
 
 ### Story PRA-02 · Hàm chấm đáp án và đối chiếu từ
 
@@ -497,9 +497,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Thực hiện chuẩn so sánh đã chốt, xử lý hoa/thường, dấu câu, khoảng trắng và thứ tự từ.
-- Trả kết quả đúng/sai, phần cần sửa, correctWordCount và totalWordCount.
-- Xử lý từ thiếu/thừa/lặp để không chấm lệch toàn bộ phần sau một từ thiếu.
+- Chuẩn hóa từng token theo domain-contract.md, so sánh một từ với từ hiện tại ở server.
+- Trả đúng/sai, mặt nạ đã mở, vị trí từ tiếp theo, correctWordCount, revealedWordCount và totalWordCount.
+- Từ sai không chuyển vị trí. Nhập đúng tăng điểm một lần; gợi ý WORD mở một từ, SEGMENT mở phần còn lại của đoạn, đều không tăng điểm.
 
 **Task để nhận**
 
@@ -513,7 +513,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Có test câu đúng, rỗng, sai một từ, thiếu/thừa/lặp từ và khác dấu câu/hoa thường.
+- [ ] Có test từ đúng/sai/rỗng, nhiều token, khác dấu câu/hoa thường, thử lại, gợi ý một từ và cả đoạn; kiểm tra cursor, mặt nạ và điểm.
 - [ ] Đếm số từ đúng không vượt tổng số từ.
 - [ ] Cùng input cho cùng output; không phụ thuộc Servlet hoặc DB.
 
@@ -526,7 +526,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Tạo ListeningAttempt gắn user hiện tại và lesson được chọn.
-- Trả attempt ID, video ID, thứ tự/timestamp đoạn và tiến độ cần thiết cho player.
+- Trả attempt ID, video ID, thứ tự/timestamp, mặt nạ từ và vị trí đoạn/từ, điểm và số từ dùng gợi ý.
 - Không gửi đáp án transcript trong request khởi tạo luyện.
 
 **Task để nhận**
@@ -553,8 +553,8 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Nhận câu trả lời cho một segment; xác nhận attempt thuộc user và segment thuộc lesson của attempt.
-- Lấy transcript ở server, gọi hàm chấm, lưu đáp án và cập nhật tiến độ/thống kê trong transaction.
+- Nhận một từ hoặc gợi ý WORD/SEGMENT cho đúng vị trí hiện tại; xác nhận attempt thuộc user và segment thuộc lesson của attempt.
+- Lấy transcript ở server, gọi hàm chấm hoặc mở gợi ý, lưu nguồn mở từng từ và cập nhật tiến độ/thống kê trong transaction.
 - Xử lý gửi lại request và hai tab; không cộng dồn số từ hoặc tạo bản ghi trùng.
 
 **Task để nhận**
@@ -571,7 +571,7 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 - [ ] Kết quả chấm và câu trả lời còn sau restart.
 - [ ] Gửi segment của bài khác hoặc attempt của user khác bị chặn.
-- [ ] Nộp lặp cùng đoạn không tăng tổng điểm nhiều lần.
+- [ ] Nộp lặp cùng vị trí hoặc hai tab không tăng điểm/gợi ý nhiều lần; request cũ nhận trạng thái hiện tại.
 - [ ] Response có kết quả cần hiển thị sau khi nộp, không tin số điểm client gửi.
 
 ### Story PRA-05 · Lưu tiến độ và tiếp tục bài đang học
@@ -582,8 +582,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Load lại đúng attempt, đoạn đang học và các câu đã trả lời.
-- Sắp xếp đáp án theo position, giữ chỗ trống cho đoạn chưa làm để không lệch index.
+- Load lại đúng attempt, đoạn và từ đang học, mặt nạ, các từ đã mở và nguồn mở.
+- Sắp xếp theo position đoạn/từ; giữ mặt nạ với từ chưa mở và nguồn CORRECT/HINT để khôi phục điểm.
 - Phân biệt Tiếp tục và Làm lại; chỉ chủ attempt được resume.
 
 **Task để nhận**
@@ -611,7 +611,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Server kiểm tra điều kiện hoàn thành, tính tổng đúng/tổng từ và thời gian học hợp lệ.
+- Server kiểm tra toàn bộ từ đã được xử lý, tính điểm từ số từ tự nhập đúng chia tổng số từ và thời gian học hợp lệ.
 - Không coi toàn bộ thời gian mở tab là thời gian học; xử lý pause/tab ẩn/timeout theo hợp đồng.
 - Hiển thị trang kết quả và danh sách lượt học của user; nộp hoàn thành lặp không đổi kết quả nhiều lần.
 
@@ -911,7 +911,7 @@ M3 · Kiểm thử và bàn giao · P0 · 6 giờ dự kiến cho cả story
 
 - Thử đổi userId/attemptId/lessonId/cardId, user thường gọi admin, thiếu CSRF và nội dung chứa HTML/SQL.
 - Thử gửi lặp, hai tab đồng thời, rollback khi một bước SQL lỗi và vượt giới hạn file.
-- Kiểm tra không lộ transcript trước khi nộp hoặc secret trong HTML/log.
+- Kiểm tra không lộ từ chưa mở trong transcript hoặc secret trong HTML/log.
 
 **Task để nhận**
 

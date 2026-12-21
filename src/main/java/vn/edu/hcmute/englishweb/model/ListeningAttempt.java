@@ -10,6 +10,8 @@ public class ListeningAttempt {
     private Lesson lesson;
     private LocalDateTime startedAt;
     private int currentSegmentIndex;
+    private int currentWordIndex;
+    private int revealedWordCount;
     private List<String> answers = new ArrayList<>();
     private boolean completed;
     private int correctWordCount;
@@ -57,6 +59,22 @@ public class ListeningAttempt {
 
     public void setCurrentSegmentIndex(int currentSegmentIndex) {
         this.currentSegmentIndex = currentSegmentIndex;
+    }
+
+    public int getCurrentWordIndex() {
+        return currentWordIndex;
+    }
+
+    public void setCurrentWordIndex(int currentWordIndex) {
+        this.currentWordIndex = currentWordIndex;
+    }
+
+    public int getRevealedWordCount() {
+        return revealedWordCount;
+    }
+
+    public void setRevealedWordCount(int revealedWordCount) {
+        this.revealedWordCount = revealedWordCount;
     }
 
     public List<String> getAnswers() {
