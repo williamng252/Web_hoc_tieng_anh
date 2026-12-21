@@ -51,7 +51,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. |Anh Quân | Đang Làm | … |
+| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. |Anh Quân | Hoàn Thành | … |
 
 **File liên quan** · docs/domain-contract.md; src/main/java/vn/edu/hcmute/englishweb/model/
 
@@ -59,12 +59,11 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Có tài liệu hợp đồng được nhóm review và các POJO thống nhất tên field/getter/setter.
-- [ ] Phân biệt người đăng bài với người học bài; nhiều user học nhiều bài qua nhiều attempt.
-- [ ] User không cần field pet/studyStreak/vocabularyCards; các quan hệ vẫn được giữ.
-- [ ] Không có luật thưởng hoặc chức năng mới được tự thêm.
+- [x] Có tài liệu hợp đồng được nhóm review và các POJO thống nhất tên field/getter/setter.
+- [x] Phân biệt người đăng bài với người học bài; nhiều user học nhiều bài qua nhiều attempt.
+- [x] User không cần field pet/studyStreak/vocabularyCards; các quan hệ vẫn được giữ.
+- [x] Không có luật thưởng hoặc chức năng mới được tự thêm.
 
-Một người điều phối, cần trao đổi với người làm bài nghe, player và DAO. Luật gamification/ôn từ được chốt riêng ở RULE-01.
 
 ### Story UI-01 · Dựng layout JSP và CSS dùng chung
 
