@@ -1,6 +1,7 @@
 package vn.edu.hcmute.englishweb.data;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,6 +40,7 @@ public class JpaAcceptanceServlet extends HttpServlet {
         DBUtil database = (DBUtil) getServletContext().getAttribute(PersistenceListener.DATABASE_ATTRIBUTE);
         Transactions transactions = new Transactions(database);
         verifySavedFixture(transactions);
+        verifyUpdatedAnswer(transactions);
         response.setContentType("text/plain;charset=UTF-8");
         response.getWriter().println("JPA fixture, UTC time and resume verified.");
     }
@@ -50,6 +52,7 @@ public class JpaAcceptanceServlet extends HttpServlet {
         createFixture(transactions);
         verifyCrud(transactions);
         verifyConstraints(transactions);
+        verifyAnswerWrites(transactions);
         verifySavedFixture(transactions);
         response.setContentType("text/plain;charset=UTF-8");
         response.getWriter().println("JPA CRUD, UUID, relationships, constraints, rollback and resume verified.");
@@ -235,6 +238,78 @@ public class JpaAcceptanceServlet extends HttpServlet {
             }
             throw failure;
         }
+    }
+
+    private void verifyAnswerWrites(Transactions transactions) {
+        transactions.run(manager -> {
+            ListeningAttempt attempt = authorAttempt(manager);
+            check(attempt.getAnswers().equals(Arrays.asList(null, null, null)), "new attempt has answers");
+            ListeningSegment segment = attempt.getLesson().getSegments().get(0);
+            AttemptAnswer answer = attempt.addSegmentAnswer(segment);
+            manager.persist(answer);
+            answer.openWord(0, "Good", AttemptAnswer.Source.CORRECT);
+            attempt.setCurrentWordIndex(1);
+            attempt.setCorrectWordCount(1);
+            return null;
+        });
+        transactions.run(manager -> {
+            ListeningAttempt attempt = authorAttempt(manager);
+            check(attempt.getAnswers().get(0).equals("Good"), "new answer was not persisted");
+            AttemptAnswer answer = attempt.getSegmentAnswers().get(0);
+            answer.openWord(1, "morning.", AttemptAnswer.Source.HINT);
+            attempt.setCurrentWordIndex(2);
+            attempt.setRevealedWordCount(1);
+            return null;
+        });
+        RuntimeException rollback = new IllegalStateException("Intentional answer rollback");
+        try {
+            transactions.run(manager -> {
+                ListeningAttempt attempt = authorAttempt(manager);
+                AttemptAnswer answer = attempt.getSegmentAnswers().get(0);
+                answer.openWord(2, "Welcome.", AttemptAnswer.Source.CORRECT);
+                attempt.setCurrentWordIndex(3);
+                attempt.setCorrectWordCount(2);
+                manager.flush();
+                throw rollback;
+            });
+            throw new IllegalStateException("answer rollback was not exercised");
+        } catch (RuntimeException failure) {
+            if (failure != rollback) {
+                throw failure;
+            }
+        }
+        verifyUpdatedAnswer(transactions);
+    }
+
+    private void verifyUpdatedAnswer(Transactions transactions) {
+        transactions.run(manager -> {
+            ListeningAttempt attempt = authorAttempt(manager);
+            check(attempt.getSegmentAnswers().size() == 1, "duplicate persisted segment answer");
+            AttemptAnswer answer = attempt.getSegmentAnswers().get(0);
+            check(attempt.getAnswers().equals(Arrays.asList("Good morning.", null, null)), "answer projection/reload failed");
+            check(answer.getOpenedWords().size() == 2 && answer.getCurrentWordIndex() == 2
+                    && answer.getRevealedWordCount() == 1 && attempt.getCurrentWordIndex() == 2
+                    && attempt.getCorrectWordCount() == 1 && attempt.getRevealedWordCount() == 1,
+                    "answer update or rollback failed");
+            check(answer.getOpenedWords().get(0).getSource() == AttemptAnswer.Source.CORRECT
+                    && answer.getOpenedWords().get(1).getSource() == AttemptAnswer.Source.HINT,
+                    "answer sources did not persist");
+            try {
+                attempt.getAnswers().set(0, "Discarded edit");
+                throw new IllegalStateException("answer projection must be read-only");
+            } catch (UnsupportedOperationException expected) {
+                // A display projection must not pretend to persist edits.
+            }
+            return null;
+        });
+    }
+
+    private ListeningAttempt authorAttempt(EntityManager manager) {
+        return manager.createQuery("select a from ListeningAttempt a where a.user.email = :email and a.lesson.id = :lesson", ListeningAttempt.class)
+                .setParameter("email", "author@example.test")
+                .setParameter("lesson", UUID.fromString(LESSON_ID))
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getSingleResult();
     }
 
     private User learner(EntityManager manager) {

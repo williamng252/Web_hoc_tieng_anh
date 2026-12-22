@@ -9,7 +9,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import java.io.Serializable;
 import java.time.Instant;
@@ -47,8 +46,6 @@ public class ListeningAttempt implements Serializable {
     @OneToMany(mappedBy = "attempt", cascade = CascadeType.PERSIST)
     private List<AttemptAnswer> segmentAnswers = new ArrayList<>();
 
-    @Transient
-    private List<String> answers;
     @Column(name = "completed", nullable = false)
     private boolean completed;
     @Column(name = "correct_word_count", nullable = false)
@@ -101,22 +98,16 @@ public class ListeningAttempt implements Serializable {
         this.currentSegmentIndex = currentSegmentIndex;
     }
 
+    /** Read-only projection of persisted per-segment answers; read inside a transaction. */
     public List<String> getAnswers() {
-        if (answers != null) {
-            return answers;
-        }
         if (lesson == null) {
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
         List<String> opened = new ArrayList<>(Collections.nCopies(lesson.getSegments().size(), null));
         for (AttemptAnswer answer : segmentAnswers) {
             opened.set(answer.getSegment().getPosition(), answer.getOpenedText());
         }
-        return opened;
-    }
-
-    public void setAnswers(List<String> answers) {
-        this.answers = answers;
+        return Collections.unmodifiableList(opened);
     }
 
     public boolean isCompleted() {

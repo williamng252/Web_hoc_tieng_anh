@@ -107,3 +107,87 @@ Chạy Maven Lifecycle **clean → verify**, cấu hình Before launch chạy Ma
 `init` tạo bảng từ Entity khi schema public trống, validate khi đã có bảng. Demo được nạp bằng JPA vào đủ 9 bảng khi dữ liệu nghiệp vụ còn trống; các lần restart giữ nguyên dữ liệu. Tài khoản/video demo chỉ phục vụ kiểm tra lưu trữ, xem giới hạn và số dòng mẫu trong README database.
 
 DBUtil quản lý EntityManagerFactory và pool. Service dùng Transactions để commit/rollback toàn bộ nghiệp vụ qua cùng EntityManager và đóng manager sau mỗi lần dùng. Môi trường triển khai thật dùng `DB_SCHEMA_ACTION=validate`, `DB_SEED_DEMO=false` cùng quy trình migration đã kiểm tra.
+
+
+## 8. Lưu đáp án luyện nghe qua AttemptAnswer — quy ước cho PRA
+
+### Nguồn dữ liệu lưu xuống PostgreSQL
+
+**Mọi thao tác ghi đáp án phải đi qua `AttemptAnswer`. `ListeningAttempt` không còn thuộc tính `answers` hoặc hàm `setAnswers(...)`.** Danh sách chuỗi không thể biểu diễn nguồn CORRECT/HINT của từng từ, nên không thể dùng nó để khôi phục đầy đủ tiến độ và tính điểm.
+
+| Thành phần | Vai trò |
+|---|---|
+| `ListeningAttempt` / `listening_attempts` | User, lesson, vị trí đang luyện và bộ đếm của toàn lượt |
+| `AttemptAnswer` / `attempt_answers` | Một dòng cho mỗi cặp `(attempt_id, segment_id)`, cursor và số từ gợi ý trong đoạn |
+| `AttemptAnswer.openedWords` / `attempt_answer_words` | Từng từ đã mở: `word_index`, chữ gốc `word_text`, nguồn `CORRECT` hoặc `HINT` |
+| `ListeningAttempt.getAnswers()` | Danh sách **chỉ đọc**, dựng từ AttemptAnswer theo position của đoạn; đoạn chưa có đáp án là null |
+
+Ví dụ `getAnswers()` trả `["Good morning.", null, null]`. Sửa list trả về cũng bị từ chối. JPA ánh xạ theo field nên getter này không tạo cột `answers`; Entity cũng không giữ bản sao answers riêng trong bộ nhớ. Nếu cần bean/DTO có setter để nhận dữ liệu request, tạo DTO riêng.
+
+`getSegmentAnswers()` trả danh sách đáp án theo đoạn đã lưu. Service tìm đáp án theo segment ID trong danh sách này; nếu chưa có thì gọi `addSegmentAnswer(segment)` để tạo. Hàm thêm chỉ tạo mới; Service không gọi lại cho đoạn đã có đáp án. PK ghép ở database bảo vệ trùng cặp attempt/segment.
+
+### Luồng Service và DAO thống nhất
+
+1. Servlet lấy userId từ session và dữ liệu request rồi gọi Service.
+2. Trong `Transactions.run(...)`, tải attempt bằng `EntityManager.find(..., LockModeType.PESSIMISTIC_WRITE)`. Cả nộp từ và gợi ý phải khóa cùng attempt trước khi đọc/ghi tiến độ.
+3. Service kiểm tra quyền sở hữu, chưa hoàn thành, segment thuộc lesson và đúng đoạn hiện tại. So sánh wordIndex từ request với cursor hiện tại; request cũ/hai tab phải trả 409, không mở thêm từ hay cộng điểm.
+4. Service lấy transcript và token gốc từ server, chấm theo CORE-01. Nhập sai không gọi `openWord`, không tăng cursor/điểm. Không tin text gốc, CORRECT/HINT hoặc bộ đếm do client gửi.
+5. Tìm đáp án trong `getSegmentAnswers()` theo segment ID. Nếu chưa có, gọi `addSegmentAnswer(segment)` và `persist` đáp án mới; rồi `openWord` từng từ hợp lệ. Ghi tiến độ/bộ đếm của attempt trong **cùng transaction**.
+6. Xử lý chuyển đoạn/hoàn tất theo CORE-01 rồi dựng DTO trước khi transaction đóng. DAO nhận cùng EntityManager; DAO không tự commit.
+
+### Ví dụ phần ghi dữ liệu
+
+Đoạn dưới là phần persistence trong transaction của Service, sau khi Service đã khóa attempt và kiểm tra/chấm dữ liệu ở bước 2–4. `attempt` và `segment` phải là Entity đang managed trong cùng EntityManager; `originalWord` và `source` do server xác định. Đây chưa phải handler đầy đủ cho endpoint PRA.
+
+```java
+// em được Transactions.run(...) truyền vào Service và DAO.
+AttemptAnswer answer = attempt.getSegmentAnswers().stream()
+        .filter(item -> item.getSegment().getId().equals(segment.getId()))
+        .findFirst().orElse(null);
+if (answer == null) {
+    answer = attempt.addSegmentAnswer(segment);
+    em.persist(answer);
+}
+
+answer.openWord(wordIndex, originalWord, source);
+
+// openWord chỉ cập nhật cursor/số gợi ý của ĐOẠN.
+// Service đồng bộ bộ đếm của TOÀN LƯỢT trong cùng transaction.
+attempt.setCurrentWordIndex(answer.getCurrentWordIndex());
+if (source == AttemptAnswer.Source.CORRECT) {
+    attempt.setCorrectWordCount(attempt.getCorrectWordCount() + 1);
+} else {
+    attempt.setRevealedWordCount(attempt.getRevealedWordCount() + 1);
+}
+
+// Service tiếp tục xử lý chuyển đoạn/hoàn tất và studySeconds trước commit.
+// Dựng DTO tại đây khi quan hệ lazy vẫn truy cập được.
+List<String> openedText = new ArrayList<>(attempt.getAnswers());
+```
+
+Cách mở transaction và lấy attempt để dùng phần ghi trên:
+
+```java
+transactions.run(em -> {
+    ListeningAttempt attempt = em.find(
+            ListeningAttempt.class,
+            UUID.fromString(attemptId),
+            LockModeType.PESSIMISTIC_WRITE);
+    // Service xử lý 404 nếu attempt == null, ownership, vị trí request,
+    // chấm từ, gọi DAO ghi như trên, chuyển đoạn và dựng DTO.
+    return null;
+});
+```
+
+- `openWord` yêu cầu vị trí tiếp theo, không cho mở lại cùng từ. Hàm này không tự chấm, không kiểm tra từ khớp transcript hoặc giới hạn tổng từ; Service làm các kiểm tra đó.
+- Với HINT SEGMENT, gọi `openWord(..., HINT)` theo thứ tự cho từng từ còn lại của đoạn hiện tại, tăng tổng revealedWordCount đúng số từ mới mở; không thay nguồn/điểm các từ CORRECT trước đó.
+- Khi hết đoạn, Service chuyển currentSegmentIndex và đặt currentWordIndex về vị trí đầu đoạn tiếp theo. Với đoạn cuối, xử lý completed theo hợp đồng chung. Cursor trên AttemptAnswer vẫn giữ số từ đã mở trong đoạn đó.
+- Entity managed được Hibernate theo dõi thay đổi và ghi khi flush/commit. Không cần merge lại attempt đã managed. Không dùng merge một attempt detached để ghi cả cây đáp án: quan hệ hiện chỉ cascade PERSIST, không cascade MERGE.
+- Tải lại attempt trong transaction mới để resume. Đọc `getAnswers()`, `getSegmentAnswers()` và `getOpenedWords()` trong transaction hoặc chuyển sang DTO trước khi EntityManager đóng. Không đưa nguyên Entity/transcript chưa mở ra JSON.
+- Lỗi ở bất kỳ bước ghi nào phải đi ra khỏi `Transactions.run(...)` để rollback cả đáp án, từng từ và bộ đếm. Không bắt lỗi rồi tiếp tục commit transaction đó.
+
+### Kiểm chứng cách lưu này
+
+`src/test/java/vn/edu/hcmute/englishweb/data/JpaAcceptanceServlet.java` có ca kiểm tra tạo đáp án trên attempt đã lưu, đọc lại bằng EntityManager mới, bổ sung từ HINT vào đáp án có sẵn, rollback sau flush và đọc lại sau restart. Ca thử cũng kiểm tra danh sách answers được dựng lại từ các dòng đã lưu và không sửa trực tiếp được.
+
+Không cần migration database cho thay đổi này; schema vẫn dùng `attempt_answers` và `attempt_answer_words`. Xem [cách chạy nghiệm thu](database/README.md#7-nghiệm-thu-db-01--db-02-bằng-smart-tomcat).

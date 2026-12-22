@@ -164,6 +164,8 @@ DAO nhận EntityManager qua tham số; không tự commit/rollback. Transaction
 
 Service chức năng tiếp tục chịu trách nhiệm kiểm tra quyền theo session, SRT/duration/thứ tự đoạn, khóa lượt luyện khi nộp từ, tránh cộng điểm hai lần và cập nhật các bộ đếm nhất quán.
 
+Quy ước ghi đáp án cho phần luyện nghe nằm ở [README chính, mục 8](../README.md#8-lưu-đáp-án-luyện-nghe-qua-attemptanswer--quy-ước-cho-pra). Không còn field `answers` hay `setAnswers(...)`; ghi qua `AttemptAnswer` trong transaction và dùng `getAnswers()` để đọc projection.
+
 ## 7. Nghiệm thu DB-01 / DB-02 bằng Smart Tomcat
 
 Bộ demo khởi động không thay thế kiểm thử. Khi cần chạy lại nghiệm thu:
