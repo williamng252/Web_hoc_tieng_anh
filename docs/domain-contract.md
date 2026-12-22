@@ -1,10 +1,10 @@
 # CORE-01 — Hợp đồng dữ liệu và chức năng
 
-Quy ước CORE-01 đã chốt, cập nhật cơ chế luyện từng từ. Stack Java 17, Servlet 6, JSP/EL/JSTL, JDBC, PostgreSQL, Tomcat 10.1. Một Lesson cộng đồng có một video và một bộ SRT. User hoặc admin đều đăng được.
+Quy ước CORE-01 đã chốt, cập nhật cơ chế luyện từng từ. Stack Java 17, Servlet 6, JSP/EL/JSTL, Jakarta Persistence (JPA) + Hibernate, PostgreSQL, Tomcat 10.1. Một Lesson cộng đồng có một video và một bộ SRT. User hoặc admin đều đăng được.
 
 ## Model và ánh xạ dữ liệu
 
-ID Java là String chứa UUID; PostgreSQL dùng UUID, JDBC bind UUID qua setObject. Các lớp là JavaBean có constructor rỗng và getter/setter. Service kiểm tra dữ liệu trước khi DAO ghi. Timestamp LocalDateTime lưu UTC; ngày học dùng Asia/Ho_Chi_Minh. Role chỉ USER hoặc ADMIN, tài khoản đăng ký mặc định USER.
+ID Java hiện là String chứa UUID; PostgreSQL dùng UUID. DB-01 chịu trách nhiệm chọn và kiểm chứng mapping UUID tương thích Hibernate/PostgreSQL, thống nhất với nhóm nếu cần đổi kiểu Java; hợp đồng API và session vẫn truyền UUID ở dạng chuỗi. Các lớp trong package business là JavaBean có constructor rỗng, getter/setter và implements Serializable; Nhật bổ sung @Entity, @Id, @Column và annotation quan hệ trong DB-01. Service kiểm tra dữ liệu trước khi DAO ghi. Timestamp LocalDateTime lưu UTC; ngày học dùng Asia/Ho_Chi_Minh. Role chỉ USER hoặc ADMIN, tài khoản đăng ký mặc định USER.
 
 | Model | Thuộc tính Java (kiểu) |
 |---|---|
@@ -74,9 +74,15 @@ Nếu bấm Hiện từ cho love, maskedWords thành ["I","love","*******"], cur
 
 Lỗi JSON trả HTTP 400/401/403/404/409 phù hợp, body {"code":"INVALID_INPUT","message":"..."}; form hiển thị lỗi ở JSP, redirect sau thành công. UI dùng textContent hoặc JSTL c:out để hiển thị đầu vào.
 
-## DAO và transaction
+## Tầng data (DAO) và transaction
 
-Service quyết định quyền và quản lý transaction, truyền cùng Connection tới DAO liên quan. DAO dùng PreparedStatement, try-with-resources, không tự commit transaction của Service. Tạo Lesson và toàn bộ segment cùng transaction. Đăng ký tạo User, Pet, StudyStreak cùng transaction. User role, coins, XP và tiến độ lấy từ server. DB-01 và DB-02 triển khai chi tiết.
+Các lớp truy xuất dữ liệu đặt trong data với tên ...DB (UserDB, LessonDB, ...). Dùng EntityManager để thực hiện persist, find, merge, remove và JPQL có tham số; PostgreSQL JDBC Driver do Hibernate sử dụng ở tầng dưới.
+
+- DB-01 thiết kế mapping Entity và khóa ngoại, bao gồm cách lưu tiến độ theo đoạn/từ trong attempt_answers. Có thể dùng Entity phụ hoặc mapping tập hợp phù hợp để lưu dữ liệu này; giữ 7 model nghiệp vụ và hợp đồng học tập đã chốt.
+- DB-02 thêm Jakarta Persistence, Hibernate vào pom.xml, tạo src/main/resources/META-INF/persistence.xml và data/DBUtil.java quản lý EntityManagerFactory. Cấu hình database lấy từ môi trường chạy; tuyệt đối không commit mật khẩu thật.
+- Tomcat chạy ứng dụng Servlet thuần; dùng transaction RESOURCE_LOCAL. Khởi tạo một EntityManagerFactory cho ứng dụng, đóng khi ứng dụng dừng. Mỗi nghiệp vụ mở EntityManager riêng, Service begin/commit/rollback và truyền cùng EntityManager cho các lớp ...DB trong giao dịch; luôn đóng sau khi xong. Không dùng chung EntityManager trong Servlet hoặc giữa các request.
+- Tạo Lesson và toàn bộ segment cùng transaction. Đăng ký tạo User, Pet, StudyStreak cùng transaction. Khi cập nhật tiến độ/điểm hoặc phần thưởng đồng thời, khóa Entity phù hợp hoặc dùng cơ chế kiểm soát đồng thời đã thống nhất, tránh ghi nhận hai lần. User role, coins, XP và tiến độ chỉ lấy từ server.
+- Schema được tạo/kiểm chứng từ mapping JPA trên PostgreSQL sạch. Không cấu hình tự xóa/tạo lại schema chứa dữ liệu thật khi khởi động. PostgreSQL JDBC Driver vẫn nằm trong WAR để Hibernate kết nối; nghiệp vụ truy xuất dữ liệu dùng JPA.
 
 ## Các quy tắc nghiệp vụ đã chốt
 

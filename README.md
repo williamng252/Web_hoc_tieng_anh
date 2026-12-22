@@ -43,7 +43,7 @@ Người dùng quản lý dữ liệu cá nhân và bài do mình đăng; admin 
 | Cấu trúc và trình bày | **HTML và CSS** | Xây dựng nội dung trang, biểu mẫu, bố cục, màu sắc và giao diện phù hợp desktop/mobile. |
 | Tương tác trên trình duyệt | **JavaScript** | Điều khiển player, phát lại từng đoạn, gửi câu trả lời và cập nhật kết quả trên màn hình. |
 | Phát video | **YouTube Embed / IFrame Player API** | Nhúng video và điều khiển việc phát theo timestamp của đoạn nghe. |
-| Truy cập database | **JDBC và PostgreSQL JDBC Driver** | Java mở kết nối, dùng PreparedStatement để đọc/ghi dữ liệu PostgreSQL và xử lý transaction. |
+| Truy cập database | **Jakarta Persistence (JPA) + Hibernate** | Ánh xạ Entity Java với bảng PostgreSQL, thực hiện CRUD qua EntityManager và truy vấn JPQL có tham số. PostgreSQL JDBC Driver phục vụ Hibernate ở tầng bên dưới. |
 | Cơ sở dữ liệu | **PostgreSQL** | Lưu tài khoản, bài nghe, các đoạn, lượt luyện, đáp án, từ vựng và dữ liệu pet/streak. |
 | Server chạy ứng dụng | **Apache Tomcat 10.1.x** | Chạy Servlet, xử lý JSP và phục vụ ứng dụng web cho trình duyệt. |
 | Quản lý thư viện và build | **Maven** | Khai báo dependency trong pom.xml, biên dịch, chạy test khi có và đóng gói ứng dụng thành file WAR. |
@@ -56,9 +56,13 @@ Người dùng quản lý dữ liệu cá nhân và bài do mình đăng; admin 
 
 ## 5. Các tầng xử lý trong code
 
+Package theo Murach: `business` chứa JavaBean Serializable và Entity JPA, `data` chứa các lớp DAO đặt tên `...DB` dùng EntityManager, `controllers` chứa Servlet, `service` chứa nghiệp vụ, `filter` chứa filter.
+
+Theo yêu cầu môn học, ứng dụng dùng JPA/Hibernate cho truy cập dữ liệu. Xuân Nhật phụ trách DB-01 và DB-02: bổ sung mapping Entity, dependency Maven, persistence.xml, quản lý EntityManager và kiểm chứng schema trên PostgreSQL. Các task khác sử dụng lớp ...DB và hợp đồng chung.
+
 Luồng request chính:
 
-**Trình duyệt → Servlet → Service → DAO/JDBC → PostgreSQL**
+**Trình duyệt → Servlet → Service → DAO/JPA (Hibernate) → PostgreSQL**
 
 Dữ liệu được trả ngược về Servlet. Servlet có thể chuyển sang JSP để tạo trang HTML, hoặc trả dữ liệu cho JavaScript ở những thao tác như nộp đáp án luyện nghe.
 
@@ -67,7 +71,7 @@ Dữ liệu được trả ngược về Servlet. Servlet có thể chuyển san
 | Giao diện | Hiển thị dữ liệu và nhận thao tác người dùng. | JSP chứa form đăng bài; JavaScript điều khiển video. |
 | Servlet / Controller | Tiếp nhận request và điều phối đến Service. | Nhận câu trả lời cho một đoạn nghe. |
 | Service | Xử lý nghiệp vụ, quyền sở hữu và transaction. | Kiểm tra lượt luyện thuộc người đang đăng nhập, chấm đáp án rồi yêu cầu lưu kết quả. |
-| DAO | Thực hiện truy vấn bằng JDBC và ánh xạ dữ liệu. | Lưu câu trả lời vào bảng chi tiết của lượt luyện. |
+| DAO | Thực hiện CRUD và truy vấn JPQL bằng EntityManager. | Lưu câu trả lời vào bảng chi tiết của lượt luyện. |
 | Database | Lưu dữ liệu và bảo đảm các ràng buộc PK/FK/UNIQUE. | Liên kết lượt luyện với tài khoản và bài nghe. |
 
 Servlet, Service và DAO là các phần do nhóm tự viết bằng Java. Ví dụ người học nộp đáp án: JavaScript gửi request → Servlet lấy dữ liệu/session → Service kiểm tra và chấm → DAO lưu vào PostgreSQL → kết quả trả lại màn hình.
