@@ -84,3 +84,24 @@ Servlet, Service và DAO là các phần do nhóm tự viết bằng Java. Ví d
 | Pet | Thú cưng đồng hành, level, XP và giai đoạn ngoại hình. |
 | StudyStreak | Chuỗi học, số khiên và các ngày đã xử lý. |
 
+## 7. Cấu hình PostgreSQL cho Tomcat
+
+Làm theo [hướng dẫn database](database/README.md) để tạo database, chạy schema và nạp fixture local. Build bằng `mvn verify` trên Java 17 rồi triển khai `target/english-web.war` vào Tomcat 10.1. Trang khung ở `/english-web/home`.
+
+Tomcat đọc `DB_URL`, `DB_USER`, `DB_PASSWORD` từ môi trường **của tiến trình Tomcat**. `.env.example` liệt kê tên biến. Với IntelliJ hoặc Windows service, cấu hình biến trong môi trường khởi chạy tương ứng rồi restart. Ví dụ PowerShell 7 khi khởi động Tomcat trực tiếp:
+
+```powershell
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/english_web'
+$env:DB_USER = 'english_web'
+$env:DB_PASSWORD = Read-Host 'Mật khẩu PostgreSQL' -MaskInput
+& 'D:\duong-dan-den-tomcat\bin\catalina.bat' run
+```
+
+Giữ thông tin đăng nhập ngoài `DB_URL` và Git. Đổi tên DB, cổng và đường dẫn Tomcat theo cấu hình local. Với PostgreSQL từ xa, cấu hình xác thực TLS theo môi trường triển khai.
+
+### Connection và transaction
+
+`ConnectionFactory.open()` cấp connection riêng cho thao tác đọc đơn lẻ. Tầng gọi đóng connection bằng try-with-resources. Với nghiệp vụ nhiều bước, Service gọi `Transactions.run(connection -> ...)` và truyền chính connection đó cho từng DAO. Helper commit khi mọi bước thành công và rollback khi một bước ném lỗi. DAO dùng `PreparedStatement`, bind giá trị qua `?`, đóng statement/result set bằng try-with-resources và để Service quản lý connection. Servlet chỉ gọi Service.
+
+Lỗi mở connection được ghi phía server bằng SQLSTATE hoặc tên biến thiếu. Trang lỗi HTTP 500 trả thông báo tiếng Việt chung. [Hướng dẫn kiểm thử JDBC và quy ước thời gian](database/README.md).
+

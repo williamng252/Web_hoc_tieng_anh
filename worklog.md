@@ -143,7 +143,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|-----------|---|
-| DB-01-BE | Thiết kế và tạo schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm  | … |
+| DB-01-BE | Thiết kế và tạo schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật | Hoàn thành | … |
 
 **File liên quan** · database/001_init.sql; database/README.md; ERD
 
@@ -151,10 +151,12 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] SQL chạy được trên PostgreSQL sạch và có hướng dẫn tạo DB/chạy schema.
-- [ ] Bảo đảm tối đa một pet/streak mỗi user và shield nằm trong 0..2.
-- [ ] Có fixture hai user, một lesson, ≥3 segment để người khác chạy thử; không seed mật khẩu gốc.
-- [ ] Ghi rõ Service còn phải kiểm tra những quy tắc DB chưa bảo đảm được.
+- [x] SQL chạy được trên PostgreSQL sạch và có hướng dẫn tạo DB/chạy schema.
+- [x] Bảo đảm tối đa một pet/streak mỗi user và shield nằm trong 0..2.
+- [x] Có fixture hai user, một lesson, ≥3 segment để người khác chạy thử; không seed mật khẩu gốc.
+- [x] Ghi rõ Service còn phải kiểm tra những quy tắc DB chưa bảo đảm được.
+
+Kết quả và lệnh tái kiểm tra trong [database/README.md](database/README.md).
 
 Một đầu mối giữ schema chung. Sau khi nhóm đã dùng baseline, thêm migration mới thay vì sửa âm thầm SQL cũ.
 
@@ -175,7 +177,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|----------|---|       
-| DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm | … |
+| DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật | Hoàn thành | … |
 
 **File liên quan** · config/ hoặc util/ConnectionFactory.java; DAO base nếu cần; README.md
 
@@ -183,10 +185,12 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Kết nối được PostgreSQL thật và đọc được fixture.
-- [ ] Thử transaction nhiều bước: lỗi ở bước sau phải rollback bước trước.
-- [ ] Lỗi kết nối được ghi log phía server, không lộ password/stack trace trên JSP.
-- [ ] README có hướng dẫn cấu hình trên máy khác.
+- [x] Kết nối được PostgreSQL thật và đọc được fixture.
+- [x] Thử transaction nhiều bước: lỗi ở bước sau phải rollback bước trước.
+- [x] Lỗi kết nối được ghi log phía server, không lộ password/stack trace trên JSP.
+- [x] README có hướng dẫn cấu hình trên máy khác.
+
+Kết quả và cách chạy ca thử trên Tomcat trong [database/README.md](database/README.md).
 
 ### Story OPS-01 · Thêm CI build WAR cho Pull Request
 

@@ -1,6 +1,6 @@
--- DB-01: initial schema based on the PostgreSQL ERD draft.
+-- DB-01: PostgreSQL baseline for the CORE-01 domain contract.
 -- Apply once to an empty database with psql -v ON_ERROR_STOP=1 -1 -f.
--- The caller supplies UUIDs. Validate domain defaults with CORE-01 before release.
+-- The application supplies UUIDs. Segment timestamps are stored as milliseconds.
 
 CREATE TABLE users (
     id UUID PRIMARY KEY,
@@ -19,10 +19,14 @@ CREATE TABLE lessons (
     id UUID PRIMARY KEY,
     created_by UUID NOT NULL,
     title TEXT NOT NULL,
-    youtube_video_id TEXT NOT NULL,
+    youtube_url TEXT NOT NULL,
+    duration_seconds INTEGER NOT NULL,
     topic TEXT NOT NULL,
     level TEXT NOT NULL,
-    CONSTRAINT lessons_creator_fk FOREIGN KEY (created_by) REFERENCES users (id)
+    subtitle_file_name TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT lessons_creator_fk FOREIGN KEY (created_by) REFERENCES users (id),
+    CONSTRAINT lessons_duration_ck CHECK (duration_seconds > 0)
 );
 
 CREATE TABLE listening_segments (
@@ -32,7 +36,7 @@ CREATE TABLE listening_segments (
     start_ms BIGINT NOT NULL,
     end_ms BIGINT NOT NULL,
     transcript TEXT NOT NULL,
-    CONSTRAINT segments_lesson_fk FOREIGN KEY (lesson_id) REFERENCES lessons (id),
+    CONSTRAINT segments_lesson_fk FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
     CONSTRAINT segments_lesson_position_uq UNIQUE (lesson_id, position),
     CONSTRAINT segments_id_lesson_uq UNIQUE (id, lesson_id),
     CONSTRAINT segments_position_ck CHECK (position >= 0),
@@ -65,11 +69,18 @@ CREATE TABLE attempt_answers (
     segment_id UUID NOT NULL,
     lesson_id UUID NOT NULL,
     answer_text TEXT NOT NULL,
+    correct_word_count INTEGER NOT NULL,
+    total_word_count INTEGER NOT NULL,
+    is_correct BOOLEAN NOT NULL,
     CONSTRAINT attempt_answers_pk PRIMARY KEY (attempt_id, segment_id),
     CONSTRAINT answers_attempt_lesson_fk FOREIGN KEY (attempt_id, lesson_id)
         REFERENCES listening_attempts (id, lesson_id),
     CONSTRAINT answers_segment_lesson_fk FOREIGN KEY (segment_id, lesson_id)
-        REFERENCES listening_segments (id, lesson_id)
+        REFERENCES listening_segments (id, lesson_id),
+    CONSTRAINT answers_word_counts_ck CHECK (
+        correct_word_count >= 0 AND total_word_count >= correct_word_count
+        AND (NOT is_correct OR correct_word_count = total_word_count)
+    )
 );
 
 CREATE TABLE vocabulary_cards (
@@ -85,13 +96,14 @@ CREATE TABLE vocabulary_cards (
 );
 
 CREATE TABLE pets (
-    user_id UUID PRIMARY KEY,
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL UNIQUE,
     name TEXT NOT NULL,
-    level INTEGER NOT NULL,
+    level INTEGER NOT NULL DEFAULT 1,
     xp INTEGER NOT NULL DEFAULT 0,
-    evolution_stage INTEGER NOT NULL,
+    evolution_stage INTEGER NOT NULL DEFAULT 0,
     CONSTRAINT pets_user_fk FOREIGN KEY (user_id) REFERENCES users (id),
-    CONSTRAINT pets_level_ck CHECK (level >= 0),
+    CONSTRAINT pets_level_ck CHECK (level >= 1),
     CONSTRAINT pets_xp_ck CHECK (xp >= 0),
     CONSTRAINT pets_evolution_stage_ck CHECK (evolution_stage >= 0)
 );
