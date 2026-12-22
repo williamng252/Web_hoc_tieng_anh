@@ -1,0 +1,513 @@
+[
+  {
+    "id": "GR-01",
+    "description": "Correct current word",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "love",
+    "expected": {
+      "isCorrect": true,
+      "currentWordIndex": 2,
+      "correctWordCount": 2,
+      "revealedWordCount": 0,
+      "maskedWords": ["I", "love", "*******"]
+    }
+  },
+  {
+    "id": "GR-02",
+    "description": "Incorrect current word",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "like",
+    "expected": {
+      "isCorrect": false,
+      "currentWordIndex": 1,
+      "correctWordCount": 1,
+      "revealedWordCount": 0,
+      "maskedWords": ["I", "****", "*******"]
+    }
+  },
+  {
+    "id": "GR-03",
+    "description": "Retry after incorrect word",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_SEQUENCE",
+    "answers": ["like", "love"],
+    "expected": {
+      "correctnessSequence": [false, true],
+      "wordIndexSequence": [1, 2],
+      "correctWordCountSequence": [1, 2],
+      "correctWordCount": 2,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-04",
+    "description": "Case insensitive word",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "i",
+    "expected": {
+      "isCorrect": true,
+      "currentWordIndex": 1,
+      "correctWordCount": 1,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-05",
+    "description": "Punctuation normalization",
+    "transcript": "Hello, how are you?",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 4,
+    "action": "SUBMIT_WORD",
+    "answer": "Hello",
+    "expected": {
+      "isCorrect": true,
+      "currentWordIndex": 1,
+      "correctWordCount": 1,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-06",
+    "description": "Extra whitespace",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "  love  ",
+    "expected": {
+      "isCorrect": true,
+      "currentWordIndex": 2,
+      "correctWordCount": 2,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-07",
+    "description": "Empty word input",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "",
+    "expected": {
+      "accepted": false,
+      "httpStatus": 400,
+      "currentWordIndex": 1,
+      "correctWordCount": 1,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-08",
+    "description": "Word submitted out of order",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "love",
+    "expected": {
+      "isCorrect": false,
+      "currentWordIndex": 0,
+      "correctWordCount": 0,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-09",
+    "description": "Multiple words in a single input",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_WORD",
+    "answer": "I love",
+    "expected": {
+      "accepted": false,
+      "httpStatus": 400,
+      "currentWordIndex": 0,
+      "correctWordCount": 0,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-10",
+    "description": "Repeated words in transcript",
+    "transcript": "I really really like English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 5,
+    "action": "SUBMIT_SEQUENCE",
+    "answers": ["really", "really"],
+    "expected": {
+      "correctnessSequence": [true, true],
+      "wordIndexSequence": [2, 3],
+      "correctWordCountSequence": [2, 3],
+      "correctWordCount": 3,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-11",
+    "description": "Reveal current word without credit",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "REVEAL_WORD",
+    "expected": {
+      "revealedText": "love",
+      "currentWordIndex": 2,
+      "correctWordCount": 1,
+      "revealedWordCount": 1,
+      "wordSource": "HINT",
+      "maskedWords": ["I", "love", "*******"]
+    }
+  },
+  {
+    "id": "GR-12",
+    "description": "Repeated reveal request for the same word",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "REPEAT_REVEAL_WORD",
+    "requestWordIndex": 1,
+    "expected": {
+      "firstRequest": {
+        "currentWordIndex": 2,
+        "correctWordCount": 1,
+        "revealedWordCount": 1
+      },
+      "secondRequest": {
+        "httpStatus": 409,
+        "returnsCurrentState": true,
+        "currentWordIndex": 2,
+        "correctWordCount": 1,
+        "revealedWordCount": 1
+      }
+    }
+  },
+  {
+    "id": "GR-13",
+    "description": "Reveal entire segment",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "REVEAL_SEGMENT",
+    "expected": {
+      "revealedText": "I love English",
+      "segmentCompleted": true,
+      "eligibleForCompletion": true,
+      "correctWordCount": 0,
+      "revealedWordCount": 3,
+      "scorePercentage": 0
+    }
+  },
+  {
+    "id": "GR-14",
+    "description": "Reveal segment after partial progress",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "REVEAL_SEGMENT",
+    "expected": {
+      "revealedText": "I love English",
+      "segmentCompleted": true,
+      "eligibleForCompletion": true,
+      "correctWordCount": 1,
+      "revealedWordCount": 2,
+      "wordSources": ["CORRECT", "HINT", "HINT"],
+      "scorePercentage": 33.33
+    }
+  },
+  {
+    "id": "GR-15",
+    "description": "Complete the final word of a non-final segment",
+    "transcript": "I love English",
+    "segments": ["I love English", "Keep practicing"],
+    "currentSegmentIndex": 0,
+    "segmentCount": 2,
+    "currentWordIndex": 2,
+    "correctWordCount": 2,
+    "revealedWordCount": 0,
+    "totalWordCount": 5,
+    "action": "SUBMIT_WORD",
+    "answer": "English",
+    "expected": {
+      "isCorrect": true,
+      "segmentCompleted": true,
+      "currentSegmentIndex": 1,
+      "currentWordIndex": 0,
+      "correctWordCount": 3,
+      "revealedWordCount": 0,
+      "completed": false,
+      "eligibleForCompletion": false
+    }
+  },
+  {
+    "id": "GR-16",
+    "description": "Complete the final word of the final segment",
+    "transcript": "I love English",
+    "segments": ["Keep practicing", "I love English"],
+    "currentSegmentIndex": 1,
+    "segmentCount": 2,
+    "currentWordIndex": 2,
+    "correctWordCount": 4,
+    "revealedWordCount": 0,
+    "totalWordCount": 5,
+    "action": "SUBMIT_WORD",
+    "answer": "English",
+    "expected": {
+      "isCorrect": true,
+      "segmentCompleted": true,
+      "eligibleForCompletion": true,
+      "correctWordCount": 5,
+      "revealedWordCount": 0,
+      "scorePercentage": 100
+    }
+  },
+  {
+    "id": "GR-17",
+    "description": "Complete lesson without assistance",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "SUBMIT_SEQUENCE",
+    "answers": ["I", "love", "English"],
+    "expected": {
+      "correctnessSequence": [true, true, true],
+      "correctWordCount": 3,
+      "totalWordCount": 3,
+      "revealedWordCount": 0,
+      "eligibleForCompletion": true,
+      "scorePercentage": 100
+    }
+  },
+  {
+    "id": "GR-18",
+    "description": "Complete lesson with assistance",
+    "transcript": "I love English",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "MIXED_SEQUENCE",
+    "steps": [
+      {"action": "SUBMIT_WORD", "answer": "I"},
+      {"action": "REVEAL_WORD"},
+      {"action": "SUBMIT_WORD", "answer": "English"}
+    ],
+    "expected": {
+      "correctWordCount": 2,
+      "revealedWordCount": 1,
+      "totalWordCount": 3,
+      "wordSources": ["CORRECT", "HINT", "CORRECT"],
+      "eligibleForCompletion": true,
+      "scorePercentage": 66.67
+    }
+  },
+  {
+    "id": "GR-19",
+    "description": "Preserve internal apostrophes",
+    "transcript": "Don't stop",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 2,
+    "action": "SUBMIT_SEQUENCE",
+    "answers": ["dont", "don't"],
+    "expected": {
+      "correctnessSequence": [false, true],
+      "wordIndexSequence": [0, 1],
+      "correctWordCountSequence": [0, 1],
+      "correctWordCount": 1,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-20",
+    "description": "Preserve internal hyphens",
+    "transcript": "Well-known author",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 2,
+    "action": "SUBMIT_SEQUENCE",
+    "answers": ["wellknown", "well-known"],
+    "expected": {
+      "correctnessSequence": [false, true],
+      "wordIndexSequence": [0, 1],
+      "correctWordCountSequence": [0, 1],
+      "correctWordCount": 1,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-21",
+    "description": "Reject punctuation-only input",
+    "transcript": "Hello world",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 2,
+    "action": "SUBMIT_WORD",
+    "answer": "!!!",
+    "expected": {
+      "accepted": false,
+      "httpStatus": 400,
+      "currentWordIndex": 0,
+      "correctWordCount": 0,
+      "revealedWordCount": 0
+    }
+  },
+  {
+    "id": "GR-22",
+    "description": "Preserve original display text",
+    "transcript": "Hello, WORLD!",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 2,
+    "action": "SUBMIT_WORD",
+    "answer": "hello!",
+    "expected": {
+      "isCorrect": true,
+      "currentWordIndex": 1,
+      "correctWordCount": 1,
+      "revealedWordCount": 0,
+      "maskedWords": ["Hello,", "*****"]
+    }
+  },
+  {
+    "id": "GR-23",
+    "description": "Reveal only the current segment",
+    "transcript": "I love English",
+    "segments": ["I love English", "Keep practicing"],
+    "currentSegmentIndex": 0,
+    "segmentCount": 2,
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 5,
+    "action": "REVEAL_SEGMENT",
+    "expected": {
+      "revealedText": "I love English",
+      "segmentCompleted": true,
+      "currentSegmentIndex": 1,
+      "currentWordIndex": 0,
+      "correctWordCount": 1,
+      "revealedWordCount": 2,
+      "maskedWords": ["****", "**********"],
+      "completed": false,
+      "eligibleForCompletion": false
+    }
+  },
+  {
+    "id": "GR-24",
+    "description": "Reject duplicate answer at stale word index",
+    "transcript": "I love English",
+    "currentWordIndex": 1,
+    "correctWordCount": 1,
+    "revealedWordCount": 0,
+    "totalWordCount": 3,
+    "action": "MIXED_SEQUENCE",
+    "steps": [
+      {"action": "SUBMIT_WORD", "wordIndex": 1, "answer": "love"},
+      {"action": "SUBMIT_WORD", "wordIndex": 1, "answer": "love"}
+    ],
+    "expected": {
+      "firstRequest": {
+        "isCorrect": true,
+        "currentWordIndex": 2,
+        "correctWordCount": 2
+      },
+      "secondRequest": {
+        "httpStatus": 409,
+        "returnsCurrentState": true,
+        "currentWordIndex": 2,
+        "correctWordCount": 2,
+        "revealedWordCount": 0
+      }
+    }
+  },
+  {
+    "id": "GR-25",
+    "description": "Generate masks from normalized tokens",
+    "transcript": "Hello,   !!!  WORLD!",
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 2,
+    "action": "INITIALIZE_PLAYER",
+    "expected": {
+      "currentSegmentIndex": 0,
+      "currentWordIndex": 0,
+      "maskedWords": ["*****", "*****"],
+      "totalWordCount": 2,
+      "correctWordCount": 0,
+      "revealedWordCount": 0,
+      "unrevealedTranscriptExposed": false
+    }
+  },
+  {
+    "id": "GR-26",
+    "description": "Calculate score across the entire lesson",
+    "segments": ["I love English", "Keep practicing"],
+    "currentSegmentIndex": 0,
+    "currentWordIndex": 0,
+    "correctWordCount": 0,
+    "revealedWordCount": 0,
+    "totalWordCount": 5,
+    "action": "MIXED_SEQUENCE",
+    "steps": [
+      {"action": "SUBMIT_WORD", "answer": "I"},
+      {"action": "REVEAL_WORD"},
+      {"action": "SUBMIT_WORD", "answer": "English"},
+      {"action": "REVEAL_SEGMENT"}
+    ],
+    "expected": {
+      "correctWordCount": 2,
+      "revealedWordCount": 3,
+      "totalWordCount": 5,
+      "eligibleForCompletion": true,
+      "scorePercentage": 40
+    }
+  }
+]
