@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+    <persistence-unit name="english-web" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>vn.edu.hcmute.englishweb.business.User</class>
+        <class>vn.edu.hcmute.englishweb.business.Lesson</class>
+        <class>vn.edu.hcmute.englishweb.business.ListeningSegment</class>
+        <class>vn.edu.hcmute.englishweb.business.ListeningAttempt</class>
+        <class>vn.edu.hcmute.englishweb.business.AttemptAnswer</class>
+        <class>vn.edu.hcmute.englishweb.business.VocabularyCard</class>
+        <class>vn.edu.hcmute.englishweb.business.Pet</class>
+        <class>vn.edu.hcmute.englishweb.business.StudyStreak</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.jdbc.time_zone" value="UTC"/>
+            <property name="hibernate.hbm2ddl.halt_on_error" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

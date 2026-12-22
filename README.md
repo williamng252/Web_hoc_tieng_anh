@@ -88,24 +88,22 @@ Servlet, Service và DAO là các phần do nhóm tự viết bằng Java. Ví d
 | Pet | Thú cưng đồng hành, level, XP và giai đoạn ngoại hình. |
 | StudyStreak | Chuỗi học, số khiên và các ngày đã xử lý. |
 
-## 7. Cấu hình PostgreSQL cho Tomcat
+## 7. Chạy local với PostgreSQL và Smart Tomcat
 
-Làm theo [hướng dẫn database](database/README.md) để tạo database, chạy schema và nạp fixture local. Build bằng `mvn verify` trên Java 17 rồi triển khai `target/english-web.war` vào Tomcat 10.1. Trang khung ở `/english-web/home`.
+Làm theo [hướng dẫn database](database/README.md): tạo database bằng pgAdmin, chọn Java 17/Tomcat 10.1 và cấu hình Smart Tomcat với Deployment directory `src/main/webapp`.
 
-Tomcat đọc `DB_URL`, `DB_USER`, `DB_PASSWORD` từ môi trường **của tiến trình Tomcat**. `.env.example` liệt kê tên biến. Với IntelliJ hoặc Windows service, cấu hình biến trong môi trường khởi chạy tương ứng rồi restart. Ví dụ PowerShell 7 khi khởi động Tomcat trực tiếp:
+Trong Environment variables của cấu hình Run, thêm:
 
-```powershell
-$env:DB_URL = 'jdbc:postgresql://localhost:5432/english_web'
-$env:DB_USER = 'english_web'
-$env:DB_PASSWORD = Read-Host 'Mật khẩu PostgreSQL' -MaskInput
-& 'D:\duong-dan-den-tomcat\bin\catalina.bat' run
-```
+| Biến | Giá trị local |
+|---|---|
+| DB_URL | jdbc:postgresql://localhost:5432/english_web_jpa |
+| DB_USER | english_web |
+| DB_PASSWORD | Mật khẩu PostgreSQL riêng của máy |
+| DB_SCHEMA_ACTION | init |
+| DB_SEED_DEMO | true |
 
-Giữ thông tin đăng nhập ngoài `DB_URL` và Git. Đổi tên DB, cổng và đường dẫn Tomcat theo cấu hình local. Với PostgreSQL từ xa, cấu hình xác thực TLS theo môi trường triển khai.
+Chạy Maven Lifecycle **clean → verify**, cấu hình Before launch chạy Maven `process-classes`, rồi Run Smart Tomcat. Mở `/english-web/home`. `.env.example` chỉ là mẫu, không tự được Tomcat nạp.
 
-### Connection và transaction
+`init` tạo bảng từ Entity khi schema public trống, validate khi đã có bảng. Demo được nạp bằng JPA vào đủ 9 bảng khi dữ liệu nghiệp vụ còn trống; các lần restart giữ nguyên dữ liệu. Tài khoản/video demo chỉ phục vụ kiểm tra lưu trữ, xem giới hạn và số dòng mẫu trong README database.
 
-`ConnectionFactory.open()` cấp connection riêng cho thao tác đọc đơn lẻ. Tầng gọi đóng connection bằng try-with-resources. Với nghiệp vụ nhiều bước, Service gọi `Transactions.run(connection -> ...)` và truyền chính connection đó cho từng DAO. Helper commit khi mọi bước thành công và rollback khi một bước ném lỗi. DAO dùng `PreparedStatement`, bind giá trị qua `?`, đóng statement/result set bằng try-with-resources và để Service quản lý connection. Servlet chỉ gọi Service.
-
-Lỗi mở connection được ghi phía server bằng SQLSTATE hoặc tên biến thiếu. Trang lỗi HTTP 500 trả thông báo tiếng Việt chung. [Hướng dẫn kiểm thử JDBC và quy ước thời gian](database/README.md).
-
+DBUtil quản lý EntityManagerFactory và pool. Service dùng Transactions để commit/rollback toàn bộ nghiệp vụ qua cùng EntityManager và đóng manager sau mỗi lần dùng. Môi trường triển khai thật dùng `DB_SCHEMA_ACTION=validate`, `DB_SEED_DEMO=false` cùng quy trình migration đã kiểm tra.
