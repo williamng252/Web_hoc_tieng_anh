@@ -252,7 +252,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Đăng ký thành công lưu dữ liệu thật; DB không chứa mật khẩu gốc.
+- [ ] Đăng ký thành công lưu dữ liệu thật ; DB không chứa mật khẩu gốc.
 - [ ] Email trùng khác hoa/thường bị từ chối.
 - [ ] Không thể gửi thêm role=ADMIN để nâng quyền.
 - [ ] Lỗi giữa transaction không để lại tài khoản hoặc trạng thái con dở dang.

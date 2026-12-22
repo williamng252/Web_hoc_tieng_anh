@@ -1,0 +1,4 @@
+max_size.srt -text whitespace=-blank-at-eof
+over_max_size.srt -text whitespace=-blank-at-eof
+max_segments.srt whitespace=-blank-at-eof
+over_max_segments.srt whitespace=-blank-at-eof

@@ -1,0 +1,9 @@
+1
+00:00:00,000 --> 00:00:04,000
+Learning English is fun.
+I practice every day.
+
+2
+00:00:04,000 --> 00:00:08,000
+Listening helps me
+improve my English skills.
