@@ -4,14 +4,14 @@ Quy ước CORE-01 đã chốt, cập nhật cơ chế luyện từng từ. Stac
 
 ## Model và ánh xạ dữ liệu
 
-ID Java hiện là String chứa UUID; PostgreSQL dùng UUID. DB-01 chịu trách nhiệm chọn và kiểm chứng mapping UUID tương thích Hibernate/PostgreSQL, thống nhất với nhóm nếu cần đổi kiểu Java; hợp đồng API và session vẫn truyền UUID ở dạng chuỗi. Các lớp trong package business là JavaBean có constructor rỗng, getter/setter và implements Serializable; Nhật bổ sung @Entity, @Id, @Column và annotation quan hệ trong DB-01. Service kiểm tra dữ liệu trước khi DAO ghi. Timestamp LocalDateTime lưu UTC; ngày học dùng Asia/Ho_Chi_Minh. Role chỉ USER hoặc ADMIN, tài khoản đăng ký mặc định USER.
+ID Java hiện là String chứa UUID; PostgreSQL dùng UUID. DB-01 chịu trách nhiệm chọn và kiểm chứng mapping UUID tương thích Hibernate/PostgreSQL, thống nhất với nhóm nếu cần đổi kiểu Java; hợp đồng API và session vẫn truyền UUID ở dạng chuỗi. Các lớp trong package business có constructor rỗng, getter/setter cho thuộc tính lưu trữ và implements Serializable; `ListeningAttempt.getAnswers()` là getter tính toán chỉ đọc, không có setter; Nhật bổ sung @Entity, @Id, @Column và annotation quan hệ trong DB-01. Service kiểm tra dữ liệu trước khi DAO ghi. Timestamp LocalDateTime lưu UTC; ngày học dùng Asia/Ho_Chi_Minh. Role chỉ USER hoặc ADMIN, tài khoản đăng ký mặc định USER.
 
 | Model | Thuộc tính Java (kiểu) |
 |---|---|
 | User | id: String, fullName: String, email: String, passwordHash: String, role: String, coins: int |
 | Lesson | id: String, title: String, youtubeUrl: String, durationSeconds: int, createdBy: User, topic: String, level: String, subtitleFileName: String, createdAt: LocalDateTime, segments: List&lt;ListeningSegment&gt; |
 | ListeningSegment | id: String, position: int, startSeconds: double, endSeconds: double, transcript: String |
-| ListeningAttempt | id: String, user: User, lesson: Lesson, startedAt: LocalDateTime, currentSegmentIndex: int, currentWordIndex: int, revealedWordCount: int, answers: List&lt;String&gt;, completed: boolean, correctWordCount: int, totalWordCount: int, studySeconds: long |
+| ListeningAttempt | id: String, user: User, lesson: Lesson, startedAt: LocalDateTime, currentSegmentIndex: int, currentWordIndex: int, revealedWordCount: int, answers: List&lt;String&gt; (getter chỉ đọc), completed: boolean, correctWordCount: int, totalWordCount: int, studySeconds: long |
 | VocabularyCard | id: String, userId: String, word: String, meaning: String, exampleSentence: String, reviewLevel: int, nextReviewDate: LocalDate |
 | Pet | id: String, userId: String, name: String, level: int, xp: int, evolutionStage: int |
 | StudyStreak | userId: String, currentStreak: int, longestStreak: int, shieldCount: int, daysTowardNextShield: int, lastStudyDate: LocalDate, lastProcessedDate: LocalDate |
@@ -21,6 +21,7 @@ ID Java hiện là String chứa UUID; PostgreSQL dùng UUID. DB-01 chịu trác
 - Lesson chứa ít nhất một ListeningSegment. position bắt đầu 0, liên tục, timestamp hữu hạn và 0 <= startSeconds < endSeconds. Service kiểm tra endSeconds không vượt thời lượng bài; durationSeconds là số giây nguyên làm tròn lên khi cần.
 - VocabularyCard, Pet và StudyStreak có userId để DAO xác định chủ sở hữu; User giữ nguyên các thuộc tính tài khoản. Một User có nhiều thẻ, một pet và một streak (unique user_id).
 - Attempt.answers ánh xạ theo position, chứa phần transcript đã mở theo thứ tự; phần chưa bắt đầu là null. currentSegmentIndex và currentWordIndex bắt đầu từ 0, là vị trí đoạn và từ tiếp theo cần xử lý. revealedWordCount đếm từ mở bằng gợi ý trong toàn lượt; correctWordCount đếm từ tự nhập đúng. totalWordCount là tổng từ của toàn bài, correctWordCount + revealedWordCount <= totalWordCount. completed đánh dấu đã xử lý hết tất cả từ. Chi tiết lưu attempt_answers (attempt_id + segment_id), gồm tiến độ, nguồn mở từng từ (CORRECT/HINT), và dữ liệu đã mở để resume; DB-01 chốt schema và khóa ngoại.
+- Quy ước ghi đáp án JPA: `getAnswers()` tổng hợp projection chỉ đọc từ các `AttemptAnswer`; không có field `answers` hay setter. Service khóa attempt trong transaction, tìm đáp án trong `getSegmentAnswers()` theo segment ID hoặc tạo mới bằng `addSegmentAnswer(segment)`, persist đáp án mới rồi gọi `openWord(...)`; đồng bộ bộ đếm toàn lượt và chuyển đoạn trước commit. Xem ví dụ tại [README, mục 8](../README.md#8-lưu-đáp-án-luyện-nghe-qua-attemptanswer--quy-ước-cho-pra).
 - Model không dùng trực tiếp làm JSON public. passwordHash, phần transcript chưa mở và dữ liệu riêng người khác không xuất hiện ở response. Servlet dùng DTO/view attributes có các field cần thiết.
 
 ## Session, quyền và route đề xuất

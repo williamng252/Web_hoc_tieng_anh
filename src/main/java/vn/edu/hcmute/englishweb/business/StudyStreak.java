@@ -1,28 +1,54 @@
 package vn.edu.hcmute.englishweb.business;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
-
 import java.time.LocalDate;
+import java.util.UUID;
+import org.hibernate.annotations.Check;
 
+@Entity
+@Table(name = "study_streaks")
+@Check(constraints = "current_streak >= 0 AND longest_streak >= current_streak AND shield_count BETWEEN 0 AND 2 AND days_toward_next_shield >= 0")
 public class StudyStreak implements Serializable {
     private static final long serialVersionUID = 1L;
-    private String userId;
+
+    @Id
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "study_streaks_user_fk"))
+    private User owner;
+    @Column(name = "current_streak", nullable = false)
     private int currentStreak;
+    @Column(name = "longest_streak", nullable = false)
     private int longestStreak;
+    @Column(name = "shield_count", nullable = false)
     private int shieldCount;
+    @Column(name = "days_toward_next_shield", nullable = false)
     private int daysTowardNextShield;
+    @Column(name = "last_study_date", nullable = true)
     private LocalDate lastStudyDate;
+    @Column(name = "last_processed_date", nullable = true)
     private LocalDate lastProcessedDate;
 
     public StudyStreak() {
     }
 
     public String getUserId() {
-        return userId;
+        return userId == null ? null : userId.toString();
     }
 
     public void setUserId(String userId) {
-        this.userId = userId;
+        this.userId = userId == null ? null : UUID.fromString(userId);
     }
 
     public int getCurrentStreak() {

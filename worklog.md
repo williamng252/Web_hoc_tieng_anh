@@ -145,7 +145,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|-----------|---|
-| DB-01-BE | Bổ sung mapping Entity JPA, quan hệ và schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đang làm | … |
+| DB-01-BE | Bổ sung mapping Entity JPA, quan hệ và schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật | Hoàn thành | … |
 
 **File liên quan** · src/main/java/vn/edu/hcmute/englishweb/business/; database/README.md; ERD; SQL bổ sung nếu cần
 
@@ -153,11 +153,11 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] 7 model nghiệp vụ được ánh xạ JPA, Hibernate khởi tạo mapping và tạo/kiểm tra schema trên PostgreSQL sạch khi kết hợp DB-02.
-- [ ] PK/FK/UNIQUE, ID UUID, ownership, thứ tự segment và quan hệ đúng theo domain-contract.md. Mỗi user có tối đa một pet/streak và số khiên nằm trong 0..2.
-- [ ] Với fixture hai tài khoản và một bài có ít nhất 3 segment, mỗi tài khoản lưu được lượt luyện riêng; học lại tạo attempt mới. Dữ liệu từng từ được lưu để resume và tính điểm.
-- [ ] ERD và tài liệu mapping khớp schema thực tế, ghi rõ ràng buộc còn do Service kiểm tra.
-- [ ] Chính sách tạo schema phát triển và migration rõ ràng; dữ liệu đang dùng không bị xóa khi restart.
+- [x] 7 model nghiệp vụ được ánh xạ JPA, Hibernate khởi tạo mapping và tạo/kiểm tra schema trên PostgreSQL sạch khi kết hợp DB-02.
+- [x] PK/FK/UNIQUE, ID UUID, ownership, thứ tự segment và quan hệ đúng theo domain-contract.md. Mỗi user có tối đa một pet/streak và số khiên nằm trong 0..2.
+- [x] Với fixture hai tài khoản và một bài có ít nhất 3 segment, mỗi tài khoản lưu được lượt luyện riêng; học lại tạo attempt mới. Dữ liệu từng từ được lưu để resume và tính điểm.
+- [x] Tài liệu mapping khớp schema thực tế, ghi rõ ràng buộc còn do Service kiểm tra.
+- [x] Chính sách tạo schema phát triển và migration rõ ràng; dữ liệu đang dùng không bị xóa khi restart.
 
 Nhật giữ đầu mối mapping Entity và schema. DB-01 và DB-02 phối hợp vì chạy thử mapping cần provider đã cấu hình.
 
@@ -180,7 +180,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|----------|---|
-| DB-02-BE | Cấu hình JPA/Hibernate, EntityManager và transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đang làm | … |
+| DB-02-BE | Cấu hình JPA/Hibernate, EntityManager và transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật | Hoàn thành | … |
 
 **File liên quan** · pom.xml; src/main/resources/META-INF/persistence.xml; data/DBUtil.java; cấu hình vòng đời ứng dụng nếu cần; README.md
 
@@ -188,11 +188,13 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Maven đóng WAR thành công, Hibernate khởi tạo EntityManagerFactory và kết nối được PostgreSQL thật.
-- [ ] CRUD mẫu dùng EntityManager/JPQL, đọc được fixture và đóng EntityManager sau mỗi nghiệp vụ.
-- [ ] Transaction nhiều bước rollback toàn bộ khi một bước lỗi; không chia nhỏ giao dịch giữa các DAO tham gia cùng nghiệp vụ.
-- [ ] Restart giữ dữ liệu đã lưu; thông tin đăng nhập database nằm ngoài Git, lỗi chỉ log phía server.
-- [ ] Có README hướng dẫn thành viên khác cấu hình database và tái sử dụng DBUtil, lớp ...DB và transaction.
+- [x] Maven đóng WAR thành công, Hibernate khởi tạo EntityManagerFactory và kết nối được PostgreSQL thật.
+- [x] CRUD mẫu dùng EntityManager/JPQL, đọc được fixture và đóng EntityManager sau mỗi nghiệp vụ.
+- [x] Transaction nhiều bước rollback toàn bộ khi một bước lỗi; không chia nhỏ giao dịch giữa các DAO tham gia cùng nghiệp vụ.
+- [x] Restart giữ dữ liệu đã lưu; thông tin đăng nhập database nằm ngoài Git, lỗi chỉ log phía server.
+- [x] Có README hướng dẫn thành viên khác cấu hình database và tái sử dụng DBUtil, lớp ...DB và transaction.
+
+Kết quả và lệnh kiểm tra nằm trong [database/README.md](database/README.md).
 
 ### Story OPS-01 · Thêm CI build WAR cho Pull Request
 
@@ -250,7 +252,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Đăng ký thành công lưu dữ liệu thật; DB không chứa mật khẩu gốc.
+- [ ] Đăng ký thành công lưu dữ liệu thật ; DB không chứa mật khẩu gốc.
 - [ ] Email trùng khác hoa/thường bị từ chối.
 - [ ] Không thể gửi thêm role=ADMIN để nâng quyền.
 - [ ] Lỗi giữa transaction không để lại tài khoản hoặc trạng thái con dở dang.

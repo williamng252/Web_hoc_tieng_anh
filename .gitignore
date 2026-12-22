@@ -1,5 +1,11 @@
 target/
 .idea/
+.smarttomcat/
 *.iml
 .env
 .env.local
+.env.*
+!.env.example
+*.class
+*.war
+/src/main/webapp/jpa-test.html
