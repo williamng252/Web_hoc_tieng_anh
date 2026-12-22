@@ -1,6 +1,6 @@
 # Bảng nhận việc · Website luyện nghe tiếng Anh
 
-Mỗi mục Epic gom một nhóm chức năng. Mỗi Story giữ mã cũ, mô tả đầu ra và tiêu chí nghiệm thu. Mỗi dòng dưới **Task để nhận** là một việc có người nhận, trạng thái và PR riêng. FE phụ trách JSP, CSS và JavaScript. BE phụ trách Servlet, Service, DAO hoặc SQL.
+Mỗi mục Epic gom một nhóm chức năng. Mỗi Story giữ mã cũ, mô tả đầu ra và tiêu chí nghiệm thu. Mỗi dòng dưới **Task để nhận** là một việc có người nhận, trạng thái và PR riêng. FE phụ trách JSP, CSS và JavaScript. BE phụ trách Servlet, Service và truy xuất dữ liệu qua JPA/Hibernate. Package theo Murach: business (JavaBean/Entity), data (DAO JPA đặt tên ...DB), controllers (Servlet), service (nghiệp vụ); filter giữ riêng. Nhật phụ trách mapping Entity và cấu hình JPA trong DB-01/DB-02; các task chức năng dùng các lớp ...DB theo hợp đồng chung.
 
 ## Epic 1 · Nền tảng phát triển
 
@@ -14,7 +14,7 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 - Một người làm đầu mối kiểm tra Java 17, Maven, Tomcat 10.1 và PostgreSQL của nhóm.
 - Mời thành viên vào repo, hướng dẫn clone, tạo branch theo mã task và mở PR.
-- Ghi đúng biến DB_URL, DB_USER, DB_PASSWORD; .env.example không tự được Tomcat nạp.
+- Ghi đúng biến DB_URL, DB_USER, DB_PASSWORD để cấu hình JPA/Hibernate khi chạy Tomcat; .env.example chỉ là mẫu và không tự được Tomcat nạp.
 
 **Task để nhận**
 
@@ -51,20 +51,19 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. |Anh Quân | Đang Làm | … |
+| CORE-01-DESIGN | Chốt 7 model và hợp đồng giữa các chức năng. Bàn giao theo checklist bên dưới. |Anh Quân | Hoàn Thành | … |
 
-**File liên quan** · docs/domain-contract.md; src/main/java/vn/edu/hcmute/englishweb/model/
+**File liên quan** · docs/domain-contract.md; src/main/java/vn/edu/hcmute/englishweb/business/
 
 **Branch gợi ý** · `docs/core-01-contracts`
 
 **Nghiệm thu story**
 
-- [ ] Có tài liệu hợp đồng được nhóm review và các POJO thống nhất tên field/getter/setter.
-- [ ] Phân biệt người đăng bài với người học bài; nhiều user học nhiều bài qua nhiều attempt.
-- [ ] User không cần field pet/studyStreak/vocabularyCards; các quan hệ vẫn được giữ.
-- [ ] Không có luật thưởng hoặc chức năng mới được tự thêm.
+- [x] Có tài liệu hợp đồng được nhóm review và các POJO thống nhất tên field/getter/setter.
+- [x] Phân biệt người đăng bài với người học bài; nhiều user học nhiều bài qua nhiều attempt.
+- [x] User không cần field pet/studyStreak/vocabularyCards; các quan hệ vẫn được giữ.
+- [x] Không có luật thưởng hoặc chức năng mới được tự thêm.
 
-Một người điều phối, cần trao đổi với người làm bài nghe, player và DAO. Luật gamification/ôn từ được chốt riêng ở RULE-01.
 
 ### Story UI-01 · Dựng layout JSP và CSS dùng chung
 
@@ -82,7 +81,7 @@ M0 · Nền tảng · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| UI-01-FE | Dựng layout JSP và CSS dùng chung. Bàn giao theo checklist bên dưới. | Thành Huy | Đang Làm | … |
+| UI-01-FE | Dựng layout JSP và CSS dùng chung. Bàn giao theo checklist bên dưới. | Nhựt Quân | Đang Làm | … |
 
 **File liên quan** · WEB-INF/views/common/; assets/css/; assets/js/; home.jsp
 
@@ -105,7 +104,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Chuẩn bị SRT hợp lệ ≥3 đoạn và các file rỗng/sai timestamp/nhiều dòng/có BOM.
-- Soạn cặp transcript và câu trả lời có viết hoa, dấu câu, thiếu/thừa/lặp từ.
+- Soạn ca nhập từng từ đúng/sai, thử lại, khác hoa/thường, dấu câu, nhập thừa nhiều từ, Hiện từ, Hiện toàn bộ đoạn; ghi expected cursor, mặt nạ và điểm theo domain-contract.md.
 - Viết kịch bản hai user cùng học một bài, refresh, học lại và kiểm tra quyền.
 - Dùng nội dung tự soạn hoặc có quyền sử dụng; không đưa mật khẩu thật vào fixture.
 
@@ -113,7 +112,7 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| QA-01-QA | Chuẩn bị dữ liệu mẫu và checklist kiểm thử. Bàn giao theo checklist bên dưới. | Thành Huy | Đang Làm | … |
+| QA-01-QA | Chuẩn bị dữ liệu mẫu và checklist kiểm thử. Bàn giao theo checklist bên dưới. | Thành Huy | Hoàn thành | … |
 
 **File liên quan** · src/test/resources/; docs/test-cases.md
 
@@ -125,9 +124,9 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 - [ ] Có checklist để người làm parser, chấm bài và DAO tái sử dụng.
 - [ ] Phân biệt ca sẽ kiểm thử với ca đã chạy; chưa đánh dấu pass khi chức năng chưa tồn tại.
 
-Phù hợp người muốn bắt đầu từ kiểm thử/tài liệu. Kết quả chấm chính thức phải cập nhật theo CORE-01.
+Phù hợp người muốn bắt đầu từ kiểm thử/tài liệu. Kết quả chấm chính thức theo cơ chế từng từ trong domain-contract.md; Huy cập nhật PR QA-01.
 
-### Story DB-01 · Thiết kế và tạo schema PostgreSQL
+### Story DB-01 · Thiết kế Entity JPA và ánh xạ schema PostgreSQL
 
 M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
@@ -135,59 +134,65 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Tạo users, lessons, listening_segments, listening_attempts, attempt_answers, vocabulary_cards, pets và study_streaks.
-- Lesson có created_by; một video có thể xuất hiện trong nhiều bài đăng độc lập.
-- Định nghĩa PK/FK, email không trùng khác hoa/thường, thứ tự segment duy nhất trong bài và câu trả lời thuộc đúng lesson của attempt.
-- Cho phép user học lại cùng bài; không đặt UNIQUE(user_id, lesson_id) trên attempt.
+- Bổ sung annotation Jakarta Persistence vào 7 JavaBean trong package business. Dùng @Entity, @Table, @Id, @Column và annotation quan hệ phù hợp; giữ constructor rỗng, getter/setter, Serializable và nghiệp vụ đã chốt. Chỉ thêm/thay đổi field khi thực sự cần mapping và thống nhất với nhóm.
+- Ánh xạ các bảng users, lessons, listening_segments, listening_attempts, attempt_answers, vocabulary_cards, pets và study_streaks. Chọn và kiểm chứng cách ánh xạ ID UUID phù hợp Java/Hibernate/PostgreSQL.
+- User đăng nhiều Lesson qua createdBy; một Lesson gồm nhiều ListeningSegment; mỗi ListeningAttempt thuộc đúng User và Lesson. User có nhiều thẻ từ, tối đa một pet và một streak. Xác định owner, mappedBy, khóa ngoại, UNIQUE và cascade phù hợp, bảo toàn lịch sử học.
+- Ánh xạ attempt_answers để lưu câu đã mở, vị trí từ, nguồn tự nhập đúng/gợi ý (CORRECT/HINT); lưu current_word_index và revealed_word_count. Chọn Entity phụ hoặc mapping tập hợp phù hợp, bảo đảm dữ liệu từng đoạn khớp lesson của attempt.
+- Email không trùng khác hoa/thường, thứ tự segment duy nhất trong bài, ID/khóa ngoại hợp lệ. Cho phép học lại nhiều lần; không đặt UNIQUE(user_id, lesson_id) trên attempt.
+- Thiết kế ERD từ mapping JPA và phối hợp DB-02 kiểm tra schema sinh trên PostgreSQL mới. Nếu dùng SQL bổ sung để tạo ràng buộc hoặc migration thì lưu trong database/, truy xuất nghiệp vụ vẫn qua JPA.
 
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| DB-01-BE | Thiết kế và tạo schema PostgreSQL. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|-----------|---|
+| DB-01-BE | Bổ sung mapping Entity JPA, quan hệ và schema PostgreSQL. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đang làm | … |
 
-**File liên quan** · database/001_init.sql; database/README.md; ERD
+**File liên quan** · src/main/java/vn/edu/hcmute/englishweb/business/; database/README.md; ERD; SQL bổ sung nếu cần
 
 **Branch gợi ý** · `feat/db-01-schema`
 
 **Nghiệm thu story**
 
-- [ ] SQL chạy được trên PostgreSQL sạch và có hướng dẫn tạo DB/chạy schema.
-- [ ] Bảo đảm tối đa một pet/streak mỗi user và shield nằm trong 0..2.
-- [ ] Có fixture hai user, một lesson, ≥3 segment để người khác chạy thử; không seed mật khẩu gốc.
-- [ ] Ghi rõ Service còn phải kiểm tra những quy tắc DB chưa bảo đảm được.
+- [ ] 7 model nghiệp vụ được ánh xạ JPA, Hibernate khởi tạo mapping và tạo/kiểm tra schema trên PostgreSQL sạch khi kết hợp DB-02.
+- [ ] PK/FK/UNIQUE, ID UUID, ownership, thứ tự segment và quan hệ đúng theo domain-contract.md. Mỗi user có tối đa một pet/streak và số khiên nằm trong 0..2.
+- [ ] Với fixture hai tài khoản và một bài có ít nhất 3 segment, mỗi tài khoản lưu được lượt luyện riêng; học lại tạo attempt mới. Dữ liệu từng từ được lưu để resume và tính điểm.
+- [ ] ERD và tài liệu mapping khớp schema thực tế, ghi rõ ràng buộc còn do Service kiểm tra.
+- [ ] Chính sách tạo schema phát triển và migration rõ ràng; dữ liệu đang dùng không bị xóa khi restart.
 
-Một đầu mối giữ schema chung. Sau khi nhóm đã dùng baseline, thêm migration mới thay vì sửa âm thầm SQL cũ.
+Nhật giữ đầu mối mapping Entity và schema. DB-01 và DB-02 phối hợp vì chạy thử mapping cần provider đã cấu hình.
 
-### Story DB-02 · Cấu hình JDBC và quy ước transaction
+### Story DB-02 · Cấu hình JPA/Hibernate và quy ước transaction
 
 M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
-**Phụ thuộc** · DB-01
+**Phụ thuộc** · DB-01 (có thể chuẩn bị cấu hình song song, nghiệm thu cùng mapping)
 
 **Phạm vi**
 
-- Đọc DB_URL, DB_USER, DB_PASSWORD từ môi trường chạy Tomcat; dùng PostgreSQL JDBC.
-- Mỗi thao tác mở Connection riêng; Service truyền cùng Connection cho các DAO trong một transaction.
-- Dùng PreparedStatement và try-with-resources; không lưu Connection dùng chung trong Servlet.
-- Ghi quy ước UTC cho timestamp và Asia/Ho_Chi_Minh cho ngày streak.
+- Thêm dependency Jakarta Persistence và Hibernate tương thích Java 17/Tomcat 10.1 vào pom.xml; giữ PostgreSQL JDBC Driver để Hibernate kết nối.
+- Tạo src/main/resources/META-INF/persistence.xml với persistence unit thống nhất và transaction-type RESOURCE_LOCAL. Khai báo Entity đã ánh xạ; lấy DB_URL, DB_USER và DB_PASSWORD từ môi trường chạy thông qua cấu hình khởi tạo, không commit mật khẩu.
+- Viết data/DBUtil.java khởi tạo EntityManagerFactory dùng chung ở cấp ứng dụng và tạo EntityManager cho từng nghiệp vụ. Khởi tạo/đóng factory theo vòng đời ứng dụng, đóng EntityManager sau mỗi lần dùng.
+- Thống nhất các lớp ...DB dùng EntityManager, persist/find/merge/remove và JPQL với tham số. Service quản lý begin/commit/rollback, truyền cùng EntityManager tới các lớp ...DB cho toàn bộ nghiệp vụ; không lưu EntityManager trong field Servlet.
+- Cấu hình kết nối/pool do provider hoặc DataSource quản lý nếu cần. Dùng chế độ tạo/kiểm tra schema trên database phát triển sạch và cấu hình an toàn cho database có dữ liệu.
+- Chuẩn bị CRUD mẫu để các thành viên làm theo (ví dụ UserDB), ghi quy ước UTC cho timestamp và Asia/Ho_Chi_Minh cho ngày streak.
 
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| DB-02-BE | Cấu hình JDBC và quy ước transaction. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|----------|---|
+| DB-02-BE | Cấu hình JPA/Hibernate, EntityManager và transaction. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đang làm | … |
 
-**File liên quan** · config/ hoặc util/ConnectionFactory.java; DAO base nếu cần; README.md
+**File liên quan** · pom.xml; src/main/resources/META-INF/persistence.xml; data/DBUtil.java; cấu hình vòng đời ứng dụng nếu cần; README.md
 
-**Branch gợi ý** · `feat/db-02-jdbc`
+**Branch gợi ý** · `feat/db-02-jpa` (nếu đã tạo `feat/db-02-jdbc` thì có thể tiếp tục branch đó và cập nhật PR)
 
 **Nghiệm thu story**
 
-- [ ] Kết nối được PostgreSQL thật và đọc được fixture.
-- [ ] Thử transaction nhiều bước: lỗi ở bước sau phải rollback bước trước.
-- [ ] Lỗi kết nối được ghi log phía server, không lộ password/stack trace trên JSP.
-- [ ] README có hướng dẫn cấu hình trên máy khác.
+- [ ] Maven đóng WAR thành công, Hibernate khởi tạo EntityManagerFactory và kết nối được PostgreSQL thật.
+- [ ] CRUD mẫu dùng EntityManager/JPQL, đọc được fixture và đóng EntityManager sau mỗi nghiệp vụ.
+- [ ] Transaction nhiều bước rollback toàn bộ khi một bước lỗi; không chia nhỏ giao dịch giữa các DAO tham gia cùng nghiệp vụ.
+- [ ] Restart giữ dữ liệu đã lưu; thông tin đăng nhập database nằm ngoài Git, lỗi chỉ log phía server.
+- [ ] Có README hướng dẫn thành viên khác cấu hình database và tái sử dụng DBUtil, lớp ...DB và transaction.
 
 ### Story OPS-01 · Thêm CI build WAR cho Pull Request
 
@@ -205,7 +210,7 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. |Minh Quân | Đang làm | … |
 
 **File liên quan** · .github/workflows/build.yml; .github/pull_request_template.md
 
@@ -239,7 +244,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 | AUTH-01-FE | Dựng form đăng ký. Hiện lỗi theo trường và điều hướng sau khi đăng ký thành công. | … | Chưa nhận | … |
 | AUTH-01-BE | Tạo tài khoản trong một transaction. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · RegisterServlet; AuthService; UserDao/JdbcUserDao; views/auth/register.jsp
+**File liên quan** · RegisterServlet; AuthService; UserDB; views/auth/register.jsp
 
 **Branch gợi ý** · `feat/auth-01-register-fe`, `feat/auth-01-register-be`
 
@@ -325,10 +330,10 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | … | Chưa nhận | … |
-| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | Minh Quân | Đang làm | … |
+| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Đang làm | … |
 
-**File liên quan** · ProfileServlet; UserService; UserDao; views/profile/
+**File liên quan** · ProfileServlet; UserService; UserDB; views/profile/
 
 **Branch gợi ý** · `feat/auth-04-profile-fe`, `feat/auth-04-profile-be`
 
@@ -390,7 +395,7 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 | LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | … | Chưa nhận | … |
 | LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · LessonCreateServlet; LessonService; LessonDao; SegmentDao; views/lesson/create.jsp
+**File liên quan** · LessonCreateServlet; LessonService; LessonDB; SegmentDB; views/lesson/create.jsp
 
 **Branch gợi ý** · `feat/less-02-upload-fe`, `feat/less-02-upload-be`
 
@@ -420,7 +425,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 | LESS-03-FE | Dựng thư viện và trang chi tiết. Lọc theo chủ đề/trình độ, mở bài và hiển thị danh sách trống. | … | Chưa nhận | … |
 | LESS-03-BE | Truy vấn thư viện và chi tiết bài. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · LessonListServlet; LessonDetailServlet; LessonDao; views/lesson/
+**File liên quan** · LessonListServlet; LessonDetailServlet; LessonDB; views/lesson/
 
 **Branch gợi ý** · `feat/less-03-library-fe`, `feat/less-03-library-be`
 
@@ -470,7 +475,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Nhúng video bằng YouTube IFrame Player API; nhận video ID và timestamp từ DTO.
-- Phát từ startSeconds, dừng ở endSeconds, nghe lại và chuyển đoạn đúng trạng thái.
+- Phát từ startSeconds, dừng ở endSeconds, nghe lại và chuyển đoạn đúng trạng thái. Hiển thị mặt nạ từ, ô nhập từng từ, nút Hiện từ và Hiện toàn bộ đoạn theo phản hồi server.
 - Xử lý video không nhúng được, tải lỗi và player chưa sẵn sàng.
 
 **Task để nhận**
@@ -488,7 +493,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 - [ ] Ít nhất 3 đoạn phát/nghe lại đúng khoảng thời gian.
 - [ ] Bấm nhanh/chuyển đoạn không để video tiếp tục ở đoạn cũ.
 - [ ] Có thông báo rõ khi video không khả dụng.
-- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01.
+- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01. Nhập sai giữ nguyên vị trí; gợi ý mở đúng phạm vi và không tăng điểm.
 
 ### Story PRA-02 · Hàm chấm đáp án và đối chiếu từ
 
@@ -498,9 +503,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Thực hiện chuẩn so sánh đã chốt, xử lý hoa/thường, dấu câu, khoảng trắng và thứ tự từ.
-- Trả kết quả đúng/sai, phần cần sửa, correctWordCount và totalWordCount.
-- Xử lý từ thiếu/thừa/lặp để không chấm lệch toàn bộ phần sau một từ thiếu.
+- Chuẩn hóa từng token theo domain-contract.md, so sánh một từ với từ hiện tại ở server.
+- Trả đúng/sai, mặt nạ đã mở, vị trí từ tiếp theo, correctWordCount, revealedWordCount và totalWordCount.
+- Từ sai không chuyển vị trí. Nhập đúng tăng điểm một lần; gợi ý WORD mở một từ, SEGMENT mở phần còn lại của đoạn, đều không tăng điểm.
 
 **Task để nhận**
 
@@ -514,7 +519,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Có test câu đúng, rỗng, sai một từ, thiếu/thừa/lặp từ và khác dấu câu/hoa thường.
+- [ ] Có test từ đúng/sai/rỗng, nhiều token, khác dấu câu/hoa thường, thử lại, gợi ý một từ và cả đoạn; kiểm tra cursor, mặt nạ và điểm.
 - [ ] Đếm số từ đúng không vượt tổng số từ.
 - [ ] Cùng input cho cùng output; không phụ thuộc Servlet hoặc DB.
 
@@ -527,7 +532,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Tạo ListeningAttempt gắn user hiện tại và lesson được chọn.
-- Trả attempt ID, video ID, thứ tự/timestamp đoạn và tiến độ cần thiết cho player.
+- Trả attempt ID, video ID, thứ tự/timestamp, mặt nạ từ và vị trí đoạn/từ, điểm và số từ dùng gợi ý.
 - Không gửi đáp án transcript trong request khởi tạo luyện.
 
 **Task để nhận**
@@ -536,7 +541,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 |---|---|---|---|---|
 | PRA-03-BE | Tạo lượt luyện và nạp dữ liệu đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
 
-**File liên quan** · AttemptStartServlet; PracticeService; AttemptDao; SegmentDao; DTO player
+**File liên quan** · AttemptStartServlet; PracticeService; AttemptDB; SegmentDB; DTO player
 
 **Branch gợi ý** · `feat/pra-03-start-attempt`
 
@@ -554,8 +559,8 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Nhận câu trả lời cho một segment; xác nhận attempt thuộc user và segment thuộc lesson của attempt.
-- Lấy transcript ở server, gọi hàm chấm, lưu đáp án và cập nhật tiến độ/thống kê trong transaction.
+- Nhận một từ hoặc gợi ý WORD/SEGMENT cho đúng vị trí hiện tại; xác nhận attempt thuộc user và segment thuộc lesson của attempt.
+- Lấy transcript ở server, gọi hàm chấm hoặc mở gợi ý, lưu nguồn mở từng từ và cập nhật tiến độ/thống kê trong transaction.
 - Xử lý gửi lại request và hai tab; không cộng dồn số từ hoặc tạo bản ghi trùng.
 
 **Task để nhận**
@@ -564,7 +569,7 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 |---|---|---|---|---|
 | PRA-04-BE | Nộp câu trả lời, chấm và lưu từng đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
 
-**File liên quan** · AttemptAnswerServlet; PracticeService; AttemptAnswerDao; AttemptDao; DTO kết quả
+**File liên quan** · AttemptAnswerServlet; PracticeService; AttemptAnswerDB; AttemptDB; DTO kết quả
 
 **Branch gợi ý** · `feat/pra-04-answer`
 
@@ -572,7 +577,7 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 - [ ] Kết quả chấm và câu trả lời còn sau restart.
 - [ ] Gửi segment của bài khác hoặc attempt của user khác bị chặn.
-- [ ] Nộp lặp cùng đoạn không tăng tổng điểm nhiều lần.
+- [ ] Nộp lặp cùng vị trí hoặc hai tab không tăng điểm/gợi ý nhiều lần; request cũ nhận trạng thái hiện tại.
 - [ ] Response có kết quả cần hiển thị sau khi nộp, không tin số điểm client gửi.
 
 ### Story PRA-05 · Lưu tiến độ và tiếp tục bài đang học
@@ -583,8 +588,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Load lại đúng attempt, đoạn đang học và các câu đã trả lời.
-- Sắp xếp đáp án theo position, giữ chỗ trống cho đoạn chưa làm để không lệch index.
+- Load lại đúng attempt, đoạn và từ đang học, mặt nạ, các từ đã mở và nguồn mở.
+- Sắp xếp theo position đoạn/từ; giữ mặt nạ với từ chưa mở và nguồn CORRECT/HINT để khôi phục điểm.
 - Phân biệt Tiếp tục và Làm lại; chỉ chủ attempt được resume.
 
 **Task để nhận**
@@ -594,7 +599,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 | PRA-05-FE | Khôi phục trạng thái player. Mở lại đúng đoạn và câu đã gõ, phân biệt nút Tiếp tục với Làm lại. | … | Chưa nhận | … |
 | PRA-05-BE | Đọc tiến độ và đáp án theo đúng lượt. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · AttemptResumeServlet; PracticeService; AttemptDao; assets/js/dictation-player.js
+**File liên quan** · AttemptResumeServlet; PracticeService; AttemptDB; assets/js/dictation-player.js
 
 **Branch gợi ý** · `feat/pra-05-resume-fe`, `feat/pra-05-resume-be`
 
@@ -612,7 +617,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Server kiểm tra điều kiện hoàn thành, tính tổng đúng/tổng từ và thời gian học hợp lệ.
+- Server kiểm tra toàn bộ từ đã được xử lý, tính điểm từ số từ tự nhập đúng chia tổng số từ và thời gian học hợp lệ.
 - Không coi toàn bộ thời gian mở tab là thời gian học; xử lý pause/tab ẩn/timeout theo hợp đồng.
 - Hiển thị trang kết quả và danh sách lượt học của user; nộp hoàn thành lặp không đổi kết quả nhiều lần.
 
@@ -715,7 +720,7 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 | VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | … | Chưa nhận | … |
 | VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · VocabularyServlet; VocabularyService; VocabularyDao; views/vocabulary/
+**File liên quan** · VocabularyServlet; VocabularyService; VocabularyDB; views/vocabulary/
 
 **Branch gợi ý** · `feat/voc-01-cards-fe`, `feat/voc-01-cards-be`
 
@@ -744,7 +749,7 @@ M2 · Hoàn thiện chức năng · P1 · 5 giờ dự kiến cho cả story
 | VOC-02-FE | Dựng màn ôn thẻ. Hiển thị thẻ đến hạn, gửi phản hồi và báo khi đã ôn hết. | … | Chưa nhận | … |
 | VOC-02-BE | Tính lịch ôn và cập nhật thẻ. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · VocabularyReviewServlet; VocabularyService; VocabularyDao; views/vocabulary/review.jsp
+**File liên quan** · VocabularyReviewServlet; VocabularyService; VocabularyDB; views/vocabulary/review.jsp
 
 **Branch gợi ý** · `feat/voc-02-review-fe`, `feat/voc-02-review-be`
 
@@ -772,7 +777,7 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 |---|---|---|---|---|
 | GAM-01-BE | Tính ngày học và duy trì streak. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
 
-**File liên quan** · StudyStreakService; StudyStreakDao; tích hợp hoàn thành attempt
+**File liên quan** · StudyStreakService; StudyStreakDB; tích hợp hoàn thành attempt
 
 **Branch gợi ý** · `feat/gam-01-streak`
 
@@ -800,7 +805,7 @@ M2 · Hoàn thiện chức năng · P1 · 5 giờ dự kiến cho cả story
 |---|---|---|---|---|
 | GAM-02-BE | Cấp và tiêu hao khiên bảo vệ streak. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
 
-**File liên quan** · StudyStreakService; StudyStreakDao; test ngày học/ngày nghỉ
+**File liên quan** · StudyStreakService; StudyStreakDB; test ngày học/ngày nghỉ
 
 **Branch gợi ý** · `feat/gam-02-shields`
 
@@ -829,7 +834,7 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 | GAM-03-FE | Hiển thị pet và phần thưởng. Hiện xu, XP, cấp và ngoại hình theo trạng thái server trả về. | … | Chưa nhận | … |
 | GAM-03-BE | Tính thưởng xu và XP một lần. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · RewardService; PetService; PetDao; UserDao; views/pet/
+**File liên quan** · RewardService; PetService; PetDB; UserDB; views/pet/
 
 **Branch gợi ý** · `feat/gam-03-pet-coins-fe`, `feat/gam-03-pet-coins-be`
 
@@ -861,7 +866,7 @@ M2 · Hoàn thiện chức năng · P1 · 5 giờ dự kiến cho cả story
 | ADM-01-FE | Làm bảng quản trị tài khoản. Liệt kê tài khoản, gửi thay đổi và hiển thị phản hồi của server. | … | Chưa nhận | … |
 | ADM-01-BE | Kiểm quyền và xử lý quản trị tài khoản. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
 
-**File liên quan** · AdminUserServlet; AdminService; UserDao; views/admin/users.jsp
+**File liên quan** · AdminUserServlet; AdminService; UserDB; views/admin/users.jsp
 
 **Branch gợi ý** · `feat/adm-01-users-fe`, `feat/adm-01-users-be`
 
@@ -911,8 +916,8 @@ M3 · Kiểm thử và bàn giao · P0 · 6 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Thử đổi userId/attemptId/lessonId/cardId, user thường gọi admin, thiếu CSRF và nội dung chứa HTML/SQL.
-- Thử gửi lặp, hai tab đồng thời, rollback khi một bước SQL lỗi và vượt giới hạn file.
-- Kiểm tra không lộ transcript trước khi nộp hoặc secret trong HTML/log.
+- Thử gửi lặp, hai tab đồng thời, rollback khi một bước ghi dữ liệu lỗi và vượt giới hạn file.
+- Kiểm tra không lộ từ chưa mở trong transcript hoặc secret trong HTML/log.
 
 **Task để nhận**
 
@@ -997,7 +1002,7 @@ M3 · Kiểm thử và bàn giao · P1 · 6 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Cập nhật class diagram 7 lớp theo code; ERD theo schema thực tế, gồm bảng chi tiết answers.
-- Giải thích PK/FK, 1-1/1-N, User học nhiều Lesson qua Attempt và luồng JSP → Servlet → Service → DAO → PostgreSQL.
+- Giải thích PK/FK, 1-1/1-N, User học nhiều Lesson qua Attempt và luồng JSP → Servlet → Service → DAO/JPA → PostgreSQL.
 - Viết hướng dẫn chạy, phạm vi đã làm/chưa làm, kết quả kiểm thử và đóng góp từng thành viên.
 
 **Task để nhận**
@@ -1025,7 +1030,7 @@ M3 · Kiểm thử và bàn giao · P1 · 5 giờ dự kiến cho cả story
 **Phạm vi**
 
 - Soạn demo từ tài khoản/bài nghe đến luyện, resume, từ vựng và streak/pet.
-- Chia lượt trình bày cho 5 người, chuẩn bị câu hỏi về MVC, JDBC transaction, quyền và thuật toán chấm.
+- Chia lượt trình bày cho 5 người, chuẩn bị câu hỏi về MVC, JPA transaction, quyền và thuật toán chấm.
 - Chốt bộ source/WAR/schema/hướng dẫn và phiên bản nộp; diễn tập trước buổi bảo vệ.
 
 **Task để nhận**
