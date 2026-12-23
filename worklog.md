@@ -220,9 +220,9 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] PR có build thành công và sinh WAR tên thống nhất english-web.war.
-- [ ] Một commit cố ý không compile phải làm check fail; sửa lại thì pass.
-- [ ] Không đưa thông tin DB production vào workflow hoặc log.
+- [x] PR có build thành công và sinh WAR tên thống nhất english-web.war.
+- [x] Một commit cố ý không compile phải làm check fail; sửa lại thì pass.
+- [x] Không đưa thông tin DB production vào workflow hoặc log.
 
 ## Epic 2 · Tài khoản và quyền truy cập
 
