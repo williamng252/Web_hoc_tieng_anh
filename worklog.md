@@ -212,7 +212,7 @@ M0 · Nền tảng · P0 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. |Minh Quân | Đang làm | … |
+| OPS-01-OPS | Thêm CI build WAR cho Pull Request. Bàn giao theo checklist bên dưới. |Minh Quân | Hoàn thành | … |
 
 **File liên quan** · .github/workflows/build.yml; .github/pull_request_template.md
 
