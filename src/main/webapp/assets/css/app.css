@@ -844,6 +844,9 @@ body {
 .nav-link { min-height: 42px; padding: 9px 13px; font-size: 14px; }
 .header-actions { gap: 18px; }
 .header-login { font-size: 14px; }
+.header-user { max-width: 180px; overflow: hidden; color: var(--color-ink-soft); font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.header-logout-form { margin: 0; }
+.header-logout-form .button { font-family: inherit; cursor: pointer; }
 .menu-toggle { width: 44px; height: 44px; border-radius: 9px; }
 .preview-bar__inner { min-height: 42px; }
 .preview-bar__inner > p { font-size: 12px; }
@@ -1232,6 +1235,7 @@ textarea.form-control { min-height: 120px; }
 
 @media (max-width: 460px) {
   .container { width: calc(100% - 30px); }
+  .header-user { display: none; }
   .brand-word { font-size: 18px; }
   .brand-word small { font-size: 7px; }
   .header-actions .button { min-height: 37px; padding-inline: 10px; font-size: 11px; }
