@@ -272,9 +272,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | … | Chưa nhận | … |
-| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+|---|---|------------|-----------|---|
+| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | Xuân Nhật  | đang làm  | … |
+| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | đang làm  | … |
 
 **File liên quan** · LoginServlet; LogoutServlet; AuthService; views/auth/login.jsp
 
