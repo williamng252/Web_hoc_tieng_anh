@@ -243,8 +243,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | **Mã task** | **Việc bàn giao** | **Người nhận** | **Trạng thái** | **PR** |
 | ----------- | ----------------- | -------------- | -------------- | ------ |
-| AUTH-01-FE | Dựng form đăng ký. Hiện lỗi theo trường và điều hướng sau khi đăng ký thành công. | Thành Huy | Đang làm | … |
-| AUTH-01-BE | Tạo tài khoản trong một transaction. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Đang làm | … |
+| AUTH-01-FE | Dựng form đăng ký. Hiện lỗi theo trường và điều hướng sau khi đăng ký thành công. | Thành Huy | Hoàn thành | … |
+| AUTH-01-BE | Tạo tài khoản trong một transaction. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Hoàn thành | … |
 
 **File liên quan** · RegisterServlet; AuthService; UserDB; views/auth/register.jsp
 
