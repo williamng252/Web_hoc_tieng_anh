@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="homeUrl" value="/home" />
 <c:url var="loginUrl" value="/ui-preview"><c:param name="screen" value="login" /></c:url>
-<c:url var="registerUrl" value="/ui-preview"><c:param name="screen" value="register" /></c:url>
+<c:url var="registerUrl" value="/register" />
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="${homeUrl}" aria-label="ListenLab - Trang chủ">
