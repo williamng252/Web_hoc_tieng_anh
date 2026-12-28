@@ -280,6 +280,10 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Branch gợi ý** · `feat/auth-02-session-fe`, `feat/auth-02-session-be`
 
+**Cập nhật tích hợp AUTH-01 (26/12/2026)** · Đã sửa verify theo Argon2id/Password4j của đăng ký, giữ luồng session/CSRF tương thích. Đã chạy WAR trên Tomcat + PostgreSQL thật: đăng ký → login, PRG, đổi JSESSIONID/token, hai cookie jar độc lập và refresh, CSRF login/logout, GET logout 405, logout về khách đều đạt. Hai tài khoản thử đã được dọn. Xem [báo cáo AUTH-02](docs/auth-02-session.md). Giữ trạng thái đang làm và checklist story chờ review, kiểm tra trình duyệt và phần filter của AUTH-03; chưa xác nhận chặn route bảo vệ sau logout.
+
+**Cập nhật UI trực tiếp (26/12/2026)** · Đã thao tác và quan sát trên Chromium desktop 1440×900, mobile viewport 390×844 và 320×740: form login, required, lỗi sai thông tin, thông báo đăng ký/logout, header trước/sau login, refresh, logout và menu mobile. Đã sửa header tràn ngang/cắt menu tại 320px, hiện lại link login trên mobile, giữ tên dài rút gọn và nút logout; thêm phiên bản CSS để tránh cache bản cũ. Kiểm tra lại đạt. AUTH-02 đã có kiểm thử giao diện; còn chờ review PR. **Để sau AUTH-03:** AuthFilter/AdminFilter/CsrfFilter chung, từ chối route cần login/quản trị sau logout; chưa tích nghiệm thu cho phần filter. Form đăng ký tối thiểu vẫn chờ AUTH-01-FE, không phải lỗi của luồng login.
+
 **Nghiệm thu story**
 
 - [ ] Hai trình duyệt/tài khoản có session riêng.

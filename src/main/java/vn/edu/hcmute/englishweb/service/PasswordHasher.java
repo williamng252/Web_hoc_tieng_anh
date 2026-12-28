@@ -1,6 +1,5 @@
 package vn.edu.hcmute.englishweb.service;
 
-import org.mindrot.jbcrypt.BCrypt;
 import com.password4j.Argon2Function;
 import com.password4j.Password;
 import com.password4j.types.Argon2;
@@ -13,6 +12,9 @@ public final class PasswordHasher {
 
 
     public static String hash(String password) {
+        if (password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Password must not be empty");
+        }
         return Password.hash(password).addRandomSalt(16).with(ARGON2).getResult();
     }
 
@@ -21,9 +23,12 @@ public final class PasswordHasher {
             return false;
         }
         try {
-            return BCrypt.checkpw(rawPassword, storedHash);
+            if (!storedHash.startsWith("$argon2id$")) {
+                return false;
+            }
+            return Password.check(rawPassword, storedHash).with(Argon2Function.getInstanceFromHash(storedHash));
         } catch (IllegalArgumentException malformedHash) {
-            // DevelopmentData deliberately contains a disabled, non-BCrypt hash.
+            // Disabled demo accounts and malformed hashes cannot authenticate.
             return false;
         }
     }

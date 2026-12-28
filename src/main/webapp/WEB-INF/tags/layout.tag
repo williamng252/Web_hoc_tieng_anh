@@ -11,7 +11,7 @@
   <meta name="description" content="Website luyện nghe tiếng Anh và chép chính tả theo từng đoạn.">
   <meta name="theme-color" content="#f7f8f5">
   <title><c:out value="${pageTitle}" /></title>
-  <c:url var="appCss" value="/assets/css/app.css" />
+  <c:url var="appCss" value="/assets/css/app.css"><c:param name="v" value="auth02-mobile-1" /></c:url>
   <c:url var="appJs" value="/assets/js/app.js" />
   <link rel="stylesheet" href="${appCss}">
   <script src="${appJs}" defer></script>

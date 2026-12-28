@@ -39,6 +39,9 @@ public class LoginServlet extends HttpServlet {
         if ("1".equals(request.getParameter("loggedOut"))) {
             request.setAttribute("logoutMessage", "Bạn đã đăng xuất.");
         }
+        if ("1".equals(request.getParameter("registered"))) {
+            request.setAttribute("registrationMessage", "Tạo tài khoản thành công. Bạn có thể đăng nhập.");
+        }
         showForm(request, response);
     }
 

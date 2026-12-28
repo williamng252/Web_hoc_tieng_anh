@@ -17,6 +17,7 @@
         <div class="form-panel__heading"><h2>Đăng nhập</h2><p>Nhập thông tin tài khoản của bạn.</p></div>
         <c:if test="${not empty loginError}"><t:alert type="error" title="Đăng nhập chưa thành công" message="${loginError}" /></c:if>
         <c:if test="${not empty logoutMessage}"><t:alert type="success" message="${logoutMessage}" /></c:if>
+        <c:if test="${not empty registrationMessage}"><t:alert type="success" message="${registrationMessage}" /></c:if>
         <form class="demo-form" method="post" action="${loginPostUrl}">
           <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}" />
           <t:form-field id="login-email" name="email" label="Email" inputType="email" placeholder="you@example.com" value="${emailValue}" error="${emailError}" required="true" help="Dùng email đã đăng ký." />
