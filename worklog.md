@@ -311,8 +311,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | Nhựt Quân | Đang làm | … |
-| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
+| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | |  | … |
+| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. |  |  | … |
 
 **File liên quan** · filter/AuthFilter; filter/AdminFilter; filter/CsrfFilter; form và request JS dùng chung
 
@@ -341,7 +341,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
 | AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | Minh Quân | Đang làm | … |
-| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Đang làm | … |
+| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · ProfileServlet; UserService; UserDB; views/profile/
 
