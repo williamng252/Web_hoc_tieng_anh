@@ -371,7 +371,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. |Nhựt Quân| Đang Làm | … |
 
 **File liên quan** · util/YouTubeUrlParser.java; util/SrtParser.java; test cho parser
 
@@ -402,8 +402,8 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | … | Chưa nhận | … |
-| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | Nhựt Quân | Đang làm | … |
+| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · LessonCreateServlet; LessonService; LessonDB; SegmentDB; views/lesson/create.jsp
 
