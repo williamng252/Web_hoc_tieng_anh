@@ -18,7 +18,7 @@ Người phụ trách: Thành Huy.
 
 - Password4j 1.8.4, Argon2id (19 MiB, 2 vòng, 1 luồng, 32 byte hash, salt 16 byte).
   AUTH-02 tái sử dụng PasswordHasher.verify. Tài khoản demo có hash giả không đăng nhập được.
-- Mật khẩu 15–128 điểm mã Unicode, không bắt buộc ký tự đặc biệt; không cắt hoặc trim mật khẩu.
+- Mật khẩu 8–128 điểm mã Unicode, không bắt buộc ký tự đặc biệt; không cắt hoặc trim mật khẩu.
 - Họ tên tối đa 120 ký tự, email ASCII tối đa 254 ký tự; chuẩn hóa email bằng Locale.ROOT.
 - Pet Bee, level 1, xp 0, evolutionStage 0; streak và khiên 0, ngày học chưa có.
   RULE-01 có thể bổ sung quy tắc; đây là đề xuất ban đầu theo default Entity.
