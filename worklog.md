@@ -341,7 +341,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
 | AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | Minh Quân | Đang làm | … |
-| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
+| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | _ | Đang làm | … |
 
 **File liên quan** · ProfileServlet; UserService; UserDB; views/profile/
 
