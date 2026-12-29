@@ -311,8 +311,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | … | Chưa nhận | … |
-| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | Nhựt Quân | Đang làm | … |
+| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · filter/AuthFilter; filter/AdminFilter; filter/CsrfFilter; form và request JS dùng chung
 
