@@ -341,7 +341,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
 | AUTH-04-FE | Làm màn hồ sơ. Hiển thị thông tin hiện tại, cho sửa họ tên và hiển thị kết quả lưu. | Minh Quân | Đang làm | … |
-| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | … | Đang làm | … |
+| AUTH-04-BE | Đọc và cập nhật hồ sơ theo session. Đáp ứng các điều kiện phía server trong checklist của story. | _ | Đang làm | … |
 
 **File liên quan** · ProfileServlet; UserService; UserDB; views/profile/
 
@@ -371,7 +371,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. |Nhựt Quân| Đang Làm | … |
 
 **File liên quan** · util/YouTubeUrlParser.java; util/SrtParser.java; test cho parser
 
@@ -402,8 +402,8 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | … | Chưa nhận | … |
-| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | Nhựt Quân | Đang làm | … |
+| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · LessonCreateServlet; LessonService; LessonDB; SegmentDB; views/lesson/create.jsp
 
