@@ -5,20 +5,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.Map;
+import vn.edu.hcmute.englishweb.service.SessionAuth;
 import vn.edu.hcmute.englishweb.data.DBUtil;
 import vn.edu.hcmute.englishweb.service.AuthService;
 
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
     private static final String VIEW = "/WEB-INF/views/auth/register.jsp";
-    private static final SecureRandom RANDOM = new SecureRandom();
     private transient AuthService auth;
 
     @Override
@@ -34,17 +30,7 @@ public class RegisterServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         noCache(response);
-        // Tạm thời bảo vệ riêng endpoint này, sử dụng đúng session key CORE-01.
-        // Khi AUTH-03 có bộ lọc chung, giữ nguyên hợp đồng token.
-        HttpSession session = request.getSession();
-        synchronized (session) {
-            if (session.getAttribute("csrfToken") == null) {
-                byte[] bytes = new byte[32];
-                RANDOM.nextBytes(bytes);
-                session.setAttribute("csrfToken", Base64.getUrlEncoder()
-                        .withoutPadding().encodeToString(bytes));
-            }
-        }
+        SessionAuth.ensureCsrfToken(request.getSession());
         view(request, response);
     }
 
@@ -53,19 +39,6 @@ public class RegisterServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         noCache(response);
-        HttpSession session = request.getSession(false);
-        Object expected = session == null ? null : session.getAttribute("csrfToken");
-        String token = request.getParameter("csrfToken");
-        if (token == null) {
-            token = request.getHeader("X-CSRF-Token");
-        }
-        if (!(expected instanceof String csrf) || token == null
-                || !MessageDigest.isEqual(csrf.getBytes(StandardCharsets.UTF_8),
-                        token.getBytes(StandardCharsets.UTF_8))) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
-
         String fullName = request.getParameter("fullName");
         String email = request.getParameter("email");
         Map<String, String> errors = auth.register(fullName, email,

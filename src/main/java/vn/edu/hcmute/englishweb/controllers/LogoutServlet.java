@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import vn.edu.hcmute.englishweb.service.SessionAuth;
 
 @WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
@@ -14,10 +13,6 @@ public class LogoutServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         request.setCharacterEncoding("UTF-8");
         HttpSession session = request.getSession(false);
-        if (session != null && !SessionAuth.isValidCsrf(request)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "CSRF token không hợp lệ.");
-            return;
-        }
         if (session != null) {
             session.invalidate();
         }

@@ -50,10 +50,6 @@ public class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         noStore(response);
-        if (!SessionAuth.isValidCsrf(request)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "CSRF token không hợp lệ.");
-            return;
-        }
         if (isLoggedIn(request.getSession(false))) {
             redirectHome(request, response);
             return;

@@ -311,8 +311,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | |  | … |
-| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. |  |  | … |
+| AUTH-03-FE | Gửi token từ form và JavaScript. POST gửi đúng token và giao diện báo khi phiên hết hạn. | Anh Quân | Hoàn thành | … |
+| AUTH-03-BE | Viết filter xác thực, quyền và CSRF. Đáp ứng các điều kiện phía server trong checklist của story. | Anh Quân | Hoàn thành | … |
 
 **File liên quan** · filter/AuthFilter; filter/AdminFilter; filter/CsrfFilter; form và request JS dùng chung
 
@@ -320,9 +320,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] User chưa login và user thường không gọi được API quản trị.
-- [ ] Request POST thiếu/sai CSRF token bị từ chối, token hợp lệ vẫn làm việc.
-- [ ] Không dùng GET để thay đổi dữ liệu; các form/request liên quan được cập nhật cùng PR.
+- [x] User chưa login và user thường không gọi được API quản trị.
+- [x] Request POST thiếu/sai CSRF token bị từ chối, token hợp lệ vẫn làm việc.
+- [x] Không dùng GET để thay đổi dữ liệu; các form/request liên quan được cập nhật cùng PR.
 
 ### Story AUTH-04 · Trang hồ sơ người dùng
 
