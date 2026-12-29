@@ -13,7 +13,7 @@ import vn.edu.hcmute.englishweb.data.RegistrationDB;
 import vn.edu.hcmute.englishweb.data.UserDB;
 
 public final class AuthService {
-    public static final int MIN_PASSWORD_LENGTH = 15;
+    public static final int MIN_PASSWORD_LENGTH = 8;
     public static final int MAX_PASSWORD_LENGTH = 128;
     private static final int MAX_NAME_LENGTH = 120;
     private static final int MAX_EMAIL_LENGTH = 254;
@@ -97,7 +97,7 @@ public final class AuthService {
         if (password == null || password.isBlank()
                 || password.codePointCount(0, password.length()) < MIN_PASSWORD_LENGTH
                 || password.codePointCount(0, password.length()) > MAX_PASSWORD_LENGTH) {
-            errors.put("password", "Mật khẩu phải có từ 15 đến 128 ký tự.");
+            errors.put("password", "Mật khẩu phải có từ 8 đến 128 ký tự.");
         }
         if (confirmPassword == null || confirmPassword.isEmpty()) {
             errors.put("confirmPassword", "Vui lòng xác nhận mật khẩu.");

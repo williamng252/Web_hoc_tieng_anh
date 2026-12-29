@@ -82,7 +82,7 @@
                         label="Mật khẩu"
                         inputType="password"
                         placeholder="Nhập mật khẩu"
-                        help="Mật khẩu từ 15 đến 128 ký tự."
+                        help="Mật khẩu từ 8 đến 128 ký tự."
                         error="${requestScope.errors.password}"
                         required="true" />
 
