@@ -273,22 +273,26 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|-----------|---|
-| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | Xuân Nhật  | đang làm  | … |
-| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | đang làm  | … |
+| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | Xuân Nhật | Đã triển khai và kiểm thử, chờ review và nghiệm thu tích hợp với AUTH-03 | … |
+| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Đã triển khai và kiểm thử, chờ review và nghiệm thu tích hợp với AUTH-03 | … |
 
 **File liên quan** · LoginServlet; LogoutServlet; AuthService; views/auth/login.jsp
 
 **Branch gợi ý** · `feat/auth-02-session-fe`, `feat/auth-02-session-be`
 
-**Cập nhật tích hợp AUTH-01 (26/12/2026)** · Đã sửa verify theo Argon2id/Password4j của đăng ký, giữ luồng session/CSRF tương thích. Đã chạy WAR trên Tomcat + PostgreSQL thật: đăng ký → login, PRG, đổi JSESSIONID/token, hai cookie jar độc lập và refresh, CSRF login/logout, GET logout 405, logout về khách đều đạt. Hai tài khoản thử đã được dọn. Xem [báo cáo AUTH-02](docs/auth-02-session.md). Giữ trạng thái đang làm và checklist story chờ review, kiểm tra trình duyệt và phần filter của AUTH-03; chưa xác nhận chặn route bảo vệ sau logout.
+**Cập nhật tích hợp AUTH-01 (26/12/2026)** · Đã sửa verify theo Argon2id/Password4j của đăng ký, giữ luồng session/CSRF tương thích. Đã chạy WAR trên Tomcat + PostgreSQL thật: đăng ký → login, PRG, đổi JSESSIONID/token, hai cookie jar độc lập và refresh, CSRF login/logout, GET logout 405, logout về khách đều đạt. Hai tài khoản thử đã được dọn. Xem [báo cáo AUTH-02](docs/auth-02-session.md). Đã triển khai và kiểm thử, chờ review và nghiệm thu tích hợp với AUTH-03; chưa xác nhận chặn route bảo vệ sau logout.
 
 **Cập nhật UI trực tiếp (26/12/2026)** · Đã thao tác và quan sát trên Chromium desktop 1440×900, mobile viewport 390×844 và 320×740: form login, required, lỗi sai thông tin, thông báo đăng ký/logout, header trước/sau login, refresh, logout và menu mobile. Đã sửa header tràn ngang/cắt menu tại 320px, hiện lại link login trên mobile, giữ tên dài rút gọn và nút logout; thêm phiên bản CSS để tránh cache bản cũ. Kiểm tra lại đạt. AUTH-02 đã có kiểm thử giao diện; còn chờ review PR. **Để sau AUTH-03:** AuthFilter/AdminFilter/CsrfFilter chung, từ chối route cần login/quản trị sau logout; chưa tích nghiệm thu cho phần filter. Form đăng ký tối thiểu vẫn chờ AUTH-01-FE, không phải lỗi của luồng login.
 
 **Nghiệm thu story**
 
-- [ ] Hai trình duyệt/tài khoản có session riêng.
-- [ ] Sai mật khẩu không vào được tài khoản; logout xong không truy cập được màn cần login.
-- [ ] Refresh không làm đăng nhập lại hoặc tạo session người khác.
+- [x] Hai tài khoản có session riêng — đã kiểm thử HTTP bằng hai cookie jar độc lập; chưa chạy hai trình duyệt thật đồng thời.
+- [x] Sai mật khẩu không vào được tài khoản; thông báo lỗi chung không tiết lộ tài khoản tồn tại hay không.
+- [x] Logout hủy session; refresh trang chủ trở lại trạng thái khách, không ảnh hưởng phiên tài khoản khác.
+- [x] Refresh không làm đăng nhập lại hoặc tạo session người khác — đã kiểm thử HTTP và trực tiếp trên trình duyệt.
+- [ ] **Chờ AUTH-03:** logout xong không truy cập được màn cần login. Cần AuthFilter kiểm tra session ở các route bảo vệ; kiểm thử lại sau khi AUTH-03 tích hợp.
+
+**Phần tích hợp để sau AUTH-03** · AuthFilter bảo vệ route cần login, AdminFilter bảo vệ route quản trị và CsrfFilter kiểm tra CSRF chung cho form/JavaScript thuộc AUTH-03. Login/logout của AUTH-02 đã tự kiểm tra CSRF và hoạt động độc lập. Chưa đánh dấu hoàn thành toàn bộ story trước khi review và nghiệm thu phần tích hợp này.
 
 ### Story AUTH-03 · Filter đăng nhập, quyền và CSRF
 

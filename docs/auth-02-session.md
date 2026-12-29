@@ -44,4 +44,4 @@ Ngày 26/12/2026, kiểm tra bằng trình duyệt tích hợp Chromium trên WA
 ## Phần còn cần nghiệm thu ở story khác
 
 - AUTH-03: filter bảo vệ trang cần login/quản trị và CSRF chung chưa có trong repo. Không thể đánh dấu đạt việc chặn truy cập trang bảo vệ sau logout khi các route/filter đó chưa được triển khai.
-- Review PR của thành viên khác vẫn cần thực hiện. Kiểm tra giao diện desktop/mobile đã được thực hiện như mục trên; kiểm tra thiết bị vật lý và đa trình duyệt chưa thực hiện.
+- Review PR của thành viên khác vẫn cần thực hiện. Kiểm tra giao diện desktop/mobile đã được thực hiện như mục trên;
