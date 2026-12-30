@@ -448,7 +448,12 @@ a.table-action:hover { background: var(--color-brand-pale); }
 .profile-card { padding: 23px; text-align: center; }
 .profile-avatar, .avatar { display: inline-flex; align-items: center; justify-content: center; color: var(--color-brand-dark); background: #e5eee7; border: 1px solid #d7e4da; border-radius: 50%; font-weight: 760; }
 .profile-avatar { width: 68px; height: 68px; margin-bottom: 10px; font-size: 20px; }
-.profile-card h2 { margin: 0; font-size: 17px; }
+.profile-card h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.profile-email { overflow-wrap: anywhere; }
+.profile-details { margin: 20px 0 0; text-align: left; }
+.profile-details > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid var(--color-line); }
+.profile-details dt { color: var(--color-muted); }
+.profile-details dd { margin: 0; font-weight: 650; }
 .profile-card > p { margin: 3px 0 11px; color: var(--color-muted); font-size: 11px; }
 .profile-links { display: flex; flex-direction: column; margin-top: 19px; border-top: 1px solid var(--color-line); }
 .profile-links a { display: flex; justify-content: space-between; padding: 11px 1px; color: var(--color-ink-soft); border-bottom: 1px solid var(--color-line); font-size: 11px; }
