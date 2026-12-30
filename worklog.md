@@ -120,9 +120,9 @@ M0 · Nền tảng · P0 · 4 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Mỗi fixture ghi rõ đầu vào, mục đích và kết quả mong đợi hoặc điểm còn cần nhóm chốt.
-- [ ] Có checklist để người làm parser, chấm bài và DAO tái sử dụng.
-- [ ] Phân biệt ca sẽ kiểm thử với ca đã chạy; chưa đánh dấu pass khi chức năng chưa tồn tại.
+- [x] Mỗi fixture ghi rõ đầu vào, mục đích và kết quả mong đợi hoặc điểm còn cần nhóm chốt.
+- [x] Có checklist để người làm parser, chấm bài và DAO tái sử dụng.
+- [x] Phân biệt ca sẽ kiểm thử với ca đã chạy; chưa đánh dấu pass khi chức năng chưa tồn tại.
 
 Phù hợp người muốn bắt đầu từ kiểm thử/tài liệu. Kết quả chấm chính thức theo cơ chế từng từ trong domain-contract.md; Huy cập nhật PR QA-01.
 
@@ -252,10 +252,10 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Đăng ký thành công lưu dữ liệu thật ; DB không chứa mật khẩu gốc.
-- [ ] Email trùng khác hoa/thường bị từ chối.
-- [ ] Không thể gửi thêm role=ADMIN để nâng quyền.
-- [ ] Lỗi giữa transaction không để lại tài khoản hoặc trạng thái con dở dang.
+- [x] Đăng ký thành công lưu dữ liệu thật ; DB không chứa mật khẩu gốc.
+- [x] Email trùng khác hoa/thường bị từ chối.
+- [x] Không thể gửi thêm role=ADMIN để nâng quyền.
+- [x] Lỗi giữa transaction không để lại tài khoản hoặc trạng thái con dở dang.
 
 ### Story AUTH-02 · Đăng nhập, đăng xuất và session
 
@@ -273,8 +273,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|-----------|---|
-| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | Xuân Nhật | Đã triển khai và kiểm thử, chờ review và nghiệm thu tích hợp với AUTH-03 | … |
-| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Đã triển khai và kiểm thử, chờ review và nghiệm thu tích hợp với AUTH-03 | … |
+| AUTH-02-FE | Làm màn đăng nhập và nút đăng xuất. Hiển thị lỗi đăng nhập và cập nhật thanh điều hướng theo phiên. | Xuân Nhật | Đã triển khai và kiểm thử, đã nghiệm thu tích hợp AUTH-03, chờ review | … |
+| AUTH-02-BE | Xác thực mật khẩu và quản lý session. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Đã triển khai và kiểm thử, đã nghiệm thu tích hợp AUTH-03, chờ review | … |
 
 **File liên quan** · LoginServlet; LogoutServlet; AuthService; views/auth/login.jsp
 
@@ -290,9 +290,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 - [x] Sai mật khẩu không vào được tài khoản; thông báo lỗi chung không tiết lộ tài khoản tồn tại hay không.
 - [x] Logout hủy session; refresh trang chủ trở lại trạng thái khách, không ảnh hưởng phiên tài khoản khác.
 - [x] Refresh không làm đăng nhập lại hoặc tạo session người khác — đã kiểm thử HTTP và trực tiếp trên trình duyệt.
-- [ ] **Chờ AUTH-03:** logout xong không truy cập được màn cần login. Cần AuthFilter kiểm tra session ở các route bảo vệ; kiểm thử lại sau khi AUTH-03 tích hợp.
+- [x] Logout xong không truy cập được màn/API cần login 
 
-**Phần tích hợp để sau AUTH-03** · AuthFilter bảo vệ route cần login, AdminFilter bảo vệ route quản trị và CsrfFilter kiểm tra CSRF chung cho form/JavaScript thuộc AUTH-03. Login/logout của AUTH-02 đã tự kiểm tra CSRF và hoạt động độc lập. Chưa đánh dấu hoàn thành toàn bộ story trước khi review và nghiệm thu phần tích hợp này.
+**Tích hợp AUTH-03 đã nghiệm thu (30/12/2026)** · AuthFilter, AdminFilter và CsrfFilter đã có và dùng đúng session key của AUTH-02. Login/logout dùng kiểm tra CSRF chung của filter. Đã kiểm thử hai phiên độc lập: đăng ký/login qua filter; đổi session ID/token; GET logout 405 khi đang login; logout thiếu/sai token 403 và giữ phiên; logout đúng token hủy phiên; route bảo vệ HTML/JSON/POST bị chặn sau logout và khi replay cookie cũ; USER không vào được route ADMIN; logout một phiên không ảnh hưởng phiên khác. Không cần sửa code production. Đã dọn đúng hai tài khoản thử cùng pet/streak. Toàn bộ checklist AUTH-02 đã đạt trong phạm vi kiểm thử ghi nhận; còn chờ review PR. Các ghi chú chờ AUTH-03 ngày 26/12 ở trên là lịch sử trước tích hợp, được thay thế bởi kết quả này. Chi tiết và cách chạy lại: [báo cáo AUTH-02](docs/auth-02-session.md).
 
 ### Story AUTH-03 · Filter đăng nhập, quyền và CSRF
 
