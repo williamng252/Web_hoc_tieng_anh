@@ -371,7 +371,7 @@ M0 · Nền tảng · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. |Nhựt Quân| Đang Làm | … |
+| LESS-01-BE | Viết parser URL YouTube và phụ đề SRT. Bàn giao theo checklist bên dưới. | Nhựt Quân | Đã triển khai; chờ nghiệm thu local | Chưa tạo |
 
 **File liên quan** · util/YouTubeUrlParser.java; util/SrtParser.java; test cho parser
 
@@ -402,8 +402,8 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | Nhựt Quân | Đang làm | … |
-| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
+| LESS-02-FE | Làm form đăng video và xem trước SRT. Hiển thị thứ tự, timestamp, nội dung từng đoạn và lỗi trước khi xác nhận. | Nhựt Quân | Đã triển khai; chờ nghiệm thu local | Chưa tạo |
+| LESS-02-BE | Kiểm tra file và lưu bài cùng các đoạn. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đã triển khai; chờ nghiệm thu local | Chưa tạo |
 
 **File liên quan** · LessonCreateServlet; LessonService; LessonDB; SegmentDB; views/lesson/create.jsp
 
@@ -415,6 +415,9 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 - [ ] File lỗi/không hợp lệ không tạo bài một phần.
 - [ ] Không truy cập file đáp án trực tiếp qua URL công khai.
 - [ ] User khác thấy bài đã đăng trong thư viện.
+
+
+**Ghi chú triển khai (bản làm lại):** đã bổ sung parser và test; tạo form JSP nghiệp vụ có input thật, file picker/kéo-thả, preview server và lưu. Các đường dẫn Chia sẻ bài nghe trong navigation/trang chủ/footer và nút Đăng bài từ prototype đã được chuyển sang `/lessons/create`; prototype vẫn được giữ làm tham chiếu; URL upload cũ và menu preview được chuyển hướng đến form nghiệp vụ để không mở nhầm input minh họa. Backend dùng preview fingerprint SHA-256 trong session để chỉ chấp nhận Save cho đúng bộ trường và byte SRT vừa được preview, rồi lưu Lesson + segments trong một transaction. Chưa thay đổi schema. Các ô nghiệm thu vẫn để trống cho đến khi chạy Maven và kiểm tra Tomcat/PostgreSQL local. Xem `docs/less-01-parsers.md`, `docs/less-02-upload.md`, `INTELLIJ_SETUP_EPIC3.md`.
 
 ### Story LESS-03 · Thư viện và chi tiết bài nghe
 
