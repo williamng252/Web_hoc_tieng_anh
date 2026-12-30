@@ -432,8 +432,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-03-FE | Dựng thư viện và trang chi tiết. Lọc theo chủ đề/trình độ, mở bài và hiển thị danh sách trống. | … | Chưa nhận | … |
-| LESS-03-BE | Truy vấn thư viện và chi tiết bài. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| LESS-03-FE | Dựng thư viện và trang chi tiết. Lọc theo chủ đề/trình độ, mở bài và hiển thị danh sách trống. | Thành Huy | Đang làm | … |
+| LESS-03-BE | Truy vấn thư viện và chi tiết bài. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Đang làm | … |
 
 **File liên quan** · LessonListServlet; LessonDetailServlet; LessonDB; views/lesson/
 
