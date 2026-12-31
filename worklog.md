@@ -460,9 +460,9 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|------------|---|---|
-| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Xuân Nhật  | Chưa nhận | … |
-| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | Chưa nhận | … |
+|---|---|------------|------------|---|
+| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Xuân Nhật  | đang làm   | … |
+| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | đang làm   | … |
 
 **File liên quan** · MyLessonsServlet; LessonUpdateServlet; LessonDeleteServlet; LessonService; views/lesson/
 
