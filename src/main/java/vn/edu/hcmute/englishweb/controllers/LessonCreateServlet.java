@@ -58,11 +58,17 @@ public class LessonCreateServlet extends HttpServlet {
         noStore(response);
 
         HttpSession session = request.getSession(false);
-        String previewFingerprint = session == null ? null
-                : (String) session.getAttribute(SessionAuth.ATTR_LESSON_PREVIEW_FINGERPRINT);
+        String previewFingerprint = null;
         if (session != null) {
-            // A preview is one-time. Even a failed save must be previewed again.
-            session.removeAttribute(SessionAuth.ATTR_LESSON_PREVIEW_FINGERPRINT);
+            // Read and remove the one-time preview ticket atomically.
+            // Concurrent save requests using this session cannot both consume the same ticket.
+            synchronized (session) {
+                Object ticket = session.getAttribute(SessionAuth.ATTR_LESSON_PREVIEW_FINGERPRINT);
+                session.removeAttribute(SessionAuth.ATTR_LESSON_PREVIEW_FINGERPRINT);
+                if (ticket instanceof String fingerprint) {
+                    previewFingerprint = fingerprint;
+                }
+            }
         }
 
         String title = null;
