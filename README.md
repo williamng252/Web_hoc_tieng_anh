@@ -191,3 +191,18 @@ transactions.run(em -> {
 `src/test/java/vn/edu/hcmute/englishweb/data/JpaAcceptanceServlet.java` có ca kiểm tra tạo đáp án trên attempt đã lưu, đọc lại bằng EntityManager mới, bổ sung từ HINT vào đáp án có sẵn, rollback sau flush và đọc lại sau restart. Ca thử cũng kiểm tra danh sách answers được dựng lại từ các dòng đã lưu và không sửa trực tiếp được.
 
 Không cần migration database cho thay đổi này; schema vẫn dùng `attempt_answers` và `attempt_answer_words`. Xem [cách chạy nghiệm thu](database/README.md#7-nghiệm-thu-db-01--db-02-bằng-smart-tomcat).
+
+
+## 9. Epic 3 — Đăng bài nghe cộng đồng (LESS-01 / LESS-02)
+
+Các task Nhựt Quân đảm nhận gồm parser URL YouTube/SRT và luồng đăng bài nghe có preview:
+
+- `GET /lessons/create`: form nhập tiêu đề, URL YouTube, chủ đề, trình độ và file SRT. Route yêu cầu đăng nhập; USER và ADMIN dùng chung.
+- `POST /lessons/preview`: server xác thực URL, metadata và SRT UTF-8, sau đó trả JSON các đoạn phụ đề. Preview không ghi database.
+- `POST /lessons/create`: chỉ lưu khi dữ liệu khớp preview ticket mới nhất trong session; backend parse lại SRT, lấy `createdBy` từ session và lưu `Lesson` cùng toàn bộ `ListeningSegment` trong một transaction.
+- File SRT được lưu bằng tên UUID ở thư mục ngoài web root. Mặc định là `${user.home}/.listenlab/uploads`; có thể đặt `LESSON_UPLOAD_DIR`. Giới hạn là 2 MiB và 2.000 đoạn.
+- Navigation, CTA trang chủ, footer và menu preview dẫn đến form nghiệp vụ. URL cũ `/ui-preview?screen=upload` được chuyển hướng sang form thật để không mở nhầm input minh họa bị khóa.
+
+Xem [LESS-01](docs/less-01-parsers.md), [LESS-02](docs/less-02-upload.md), [hướng dẫn IntelliJ](INTELLIJ_SETUP_EPIC3.md) và [hướng dẫn branch/PR](GITHUB_PR_GUIDE.md). Không thay đổi schema vì Entity `Lesson` và `ListeningSegment` đã có từ Epic 2.
+
+**Giới hạn phạm vi:** LESS-03 (thư viện và chi tiết bài nghe động) do task khác đảm nhận. Phần này lưu bài vào PostgreSQL để LESS-03 sử dụng; việc bài mới xuất hiện trên màn thư viện động cần được tích hợp cùng LESS-03. `durationSeconds` suy ra từ timestamp kết thúc lớn nhất trong SRT và làm tròn lên; parser không kiểm tra video ID có tồn tại hoặc thời lượng thật trên YouTube.

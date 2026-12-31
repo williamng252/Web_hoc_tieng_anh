@@ -2,10 +2,10 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="libraryUrl" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
-<c:url var="uploadUrl" value="/ui-preview"><c:param name="screen" value="upload" /></c:url>
+<c:url var="uploadUrl" value="/lessons/create" />
 <c:url var="historyUrl" value="/ui-preview"><c:param name="screen" value="history" /></c:url>
 <c:url var="vocabularyUrl" value="/ui-preview"><c:param name="screen" value="vocabulary" /></c:url>
-<c:url var="profileUrl" value="/ui-preview"><c:param name="screen" value="profile" /></c:url>
+<c:url var="profileUrl" value="/profile" />
 <t:layout pageTitle="${pageTitle}" activePage="home" previewMode="${previewMode}">
   <section class="home-hero">
     <div class="container home-hero__inner">

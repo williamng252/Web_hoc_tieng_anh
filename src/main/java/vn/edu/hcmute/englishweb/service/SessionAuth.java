@@ -12,6 +12,7 @@ public final class SessionAuth {
     public static final String ATTR_USER_ROLE = "currentUserRole";
     public static final String ATTR_USER_NAME = "currentUserName";
     public static final String ATTR_CSRF_TOKEN = "csrfToken";
+    public static final String ATTR_LESSON_PREVIEW_FINGERPRINT = "lessonPreviewFingerprint";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private SessionAuth() {
@@ -36,9 +37,15 @@ public final class SessionAuth {
         if (!(stored instanceof String expected) || expected.isBlank()) {
             return false;
         }
-        String supplied = request.getParameter(ATTR_CSRF_TOKEN);
+        // Prefer the header so AJAX multipart previews do not force the container
+        // to parse the uploaded file in the CSRF filter before the servlet handles it.
+        String supplied = request.getHeader("X-CSRF-Token");
         if (supplied == null) {
-            supplied = request.getHeader("X-CSRF-Token");
+            try {
+                supplied = request.getParameter(ATTR_CSRF_TOKEN);
+            } catch (IllegalStateException malformedOrOversizedMultipart) {
+                return false;
+            }
         }
         return supplied != null && MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8));

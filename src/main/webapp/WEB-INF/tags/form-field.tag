@@ -11,6 +11,7 @@
 <%@ attribute name="disabled" required="false" type="java.lang.Boolean" %>
 <%@ attribute name="readonly" required="false" type="java.lang.Boolean" %>
 <%@ attribute name="rows" required="false" type="java.lang.Integer" %>
+<%@ attribute name="maxlength" required="false" type="java.lang.Integer" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="descriptionId" value="" />
@@ -39,6 +40,7 @@
              type="${empty inputType ? 'text' : inputType}"
              value="${fn:escapeXml(value)}"
              placeholder="${fn:escapeXml(placeholder)}"
+             ${not empty maxlength ? 'maxlength="'.concat(maxlength).concat('"') : ''}
              aria-invalid="${not empty error}"
              aria-describedby="${descriptionId}"
              ${required eq true ? 'required="required"' : ''}

@@ -5,6 +5,7 @@
 <c:url var="loginUrl" value="/login" />
 <c:url var="registerUrl" value="/register" />
 <c:url var="logoutUrl" value="/logout" />
+<c:url var="accountProfileUrl" value="/profile" />
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="${homeUrl}" aria-label="ListenLab - Trang chủ">
@@ -17,7 +18,7 @@
     <div class="header-actions">
       <c:choose>
         <c:when test="${not empty sessionScope.currentUserId}">
-          <span class="header-user" title="${fn:escapeXml(sessionScope.currentUserRole)}"><c:out value="${sessionScope.currentUserName}" /></span>
+          <a class="header-user" href="${accountProfileUrl}" aria-label="Mở hồ sơ cá nhân" title="Hồ sơ cá nhân"><c:out value="${sessionScope.currentUserName}" /></a>
           <form class="header-logout-form" method="post" action="${logoutUrl}">
             <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}" />
             <button class="button button--secondary button--small" type="submit">Đăng xuất</button>
@@ -42,7 +43,7 @@
   <c:url var="pProfile" value="/ui-preview"><c:param name="screen" value="profile" /></c:url>
   <c:url var="pLibrary" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
   <c:url var="pLesson" value="/ui-preview"><c:param name="screen" value="lesson" /></c:url>
-  <c:url var="pUpload" value="/ui-preview"><c:param name="screen" value="upload" /></c:url>
+  <c:url var="pUpload" value="/lessons/create" />
   <c:url var="pMyLessons" value="/ui-preview"><c:param name="screen" value="my-lessons" /></c:url>
   <c:url var="pPractice" value="/ui-preview"><c:param name="screen" value="practice" /></c:url>
   <c:url var="pResult" value="/ui-preview"><c:param name="screen" value="result" /></c:url>

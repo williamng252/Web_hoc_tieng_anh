@@ -24,7 +24,6 @@ public class UiPreviewServlet extends HttpServlet {
             Map.entry("register", "auth-register"),
             Map.entry("library", "library"),
             Map.entry("lesson", "lesson-detail"),
-            Map.entry("upload", "lesson-create"),
             Map.entry("my-lessons", "my-lessons"),
             Map.entry("practice", "practice"),
             Map.entry("result", "result"),
@@ -42,7 +41,6 @@ public class UiPreviewServlet extends HttpServlet {
             Map.entry("register", "Tạo tài khoản"),
             Map.entry("library", "Thư viện bài nghe"),
             Map.entry("lesson", "Chi tiết bài nghe"),
-            Map.entry("upload", "Đăng bài nghe"),
             Map.entry("my-lessons", "Bài nghe của tôi"),
             Map.entry("practice", "Luyện nghe"),
             Map.entry("result", "Kết quả luyện tập"),
@@ -67,6 +65,13 @@ public class UiPreviewServlet extends HttpServlet {
         String screen = requestedScreen == null || requestedScreen.isBlank()
                 ? DEFAULT_SCREEN
                 : requestedScreen.trim().toLowerCase(Locale.ROOT);
+
+        // UI-01 sample upload screen now opens the real LESS-02 workflow.
+        // Keep legacy aliases working; never present disabled mock inputs as an active form.
+        if ("upload".equals(screen) || "lesson-create".equals(screen) || "create-lesson".equals(screen)) {
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/lessons/create"));
+            return;
+        }
 
         String view = VIEWS.get(screen);
         if (view == null) {

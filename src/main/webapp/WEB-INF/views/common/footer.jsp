@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="homeUrl" value="/home" />
 <c:url var="libraryUrl" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
-<c:url var="uploadUrl" value="/ui-preview"><c:param name="screen" value="upload" /></c:url>
+<c:url var="uploadUrl" value="/lessons/create" />
 <c:url var="historyUrl" value="/ui-preview"><c:param name="screen" value="history" /></c:url>
 <c:url var="vocabularyUrl" value="/ui-preview"><c:param name="screen" value="vocabulary" /></c:url>
 <footer class="site-footer">
@@ -26,7 +26,7 @@
     </div>
     <div class="footer-note">
       <strong>Thông tin bản dựng</strong>
-      <p>Đây là bản giao diện xem trước. Các chức năng tài khoản, lưu tiến độ và chấm đáp án sẽ được kết nối theo từng story.</p>
+      <p>ListenLab đang được phát triển theo từng story. Chức năng đăng bài nghe cộng đồng đã có biểu mẫu nhập liệu, xem trước SRT và lưu dữ liệu.</p>
     </div>
   </div>
   <div class="container footer-bottom">

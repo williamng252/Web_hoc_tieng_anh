@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f8f5">
   <meta name="csrf-token" content="<c:out value='${sessionScope.csrfToken}'/>">
   <title><c:out value="${pageTitle}" /></title>
-  <c:url var="appCss" value="/assets/css/app.css"><c:param name="v" value="auth02-mobile-1" /></c:url>
+  <c:url var="appCss" value="/assets/css/app.css"><c:param name="v" value="less02-upload-2" /></c:url>
   <c:url var="appJs" value="/assets/js/app.js" />
   <link rel="stylesheet" href="${appCss}">
   <script src="${appJs}" defer></script>

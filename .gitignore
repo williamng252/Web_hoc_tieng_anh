@@ -9,3 +9,5 @@ target/
 *.class
 *.war
 /src/main/webapp/jpa-test.html
+
+lesson-uploads/
