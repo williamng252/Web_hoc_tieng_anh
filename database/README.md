@@ -35,7 +35,7 @@ Smart Tomcat tự quản lý Catalina Base và nạp class/dependency của modu
 
 ### Environment variables
 
-Bấm nút chỉnh **Environment variables**, thêm năm biến sau bằng các hàng tên/giá trị:
+Bấm nút chỉnh **Environment variables**, thêm năm biến DB bắt buộc và biến `LESSON_UPLOAD_DIR` tùy chọn cho LESS-02:
 
 | Tên | Giá trị trên máy phát triển |
 |---|---|
@@ -44,8 +44,9 @@ Bấm nút chỉnh **Environment variables**, thêm năm biến sau bằng các 
 | `DB_PASSWORD` | Mật khẩu của role `english_web` trên máy đó |
 | `DB_SCHEMA_ACTION` | `init` |
 | `DB_SEED_DEMO` | `true` |
+| `LESSON_UPLOAD_DIR` | Tùy chọn; ví dụ `C:\Users\<user>\.listenlab\uploads`; để trống dùng `${user.home}/.listenlab/uploads` |
 
-Không thêm dấu nháy vào giá trị. Nếu PostgreSQL dùng cổng hoặc tên database khác, sửa URL. Mật khẩu đăng nhập pgAdmin và mật khẩu role PostgreSQL có thể khác nhau.
+Thư mục `LESSON_UPLOAD_DIR` phải nằm ngoài `src/main/webapp` và thư mục public của Tomcat. Không thêm dấu nháy vào giá trị. Nếu PostgreSQL dùng cổng hoặc tên database khác, sửa URL. Mật khẩu đăng nhập pgAdmin và mật khẩu role PostgreSQL có thể khác nhau. `DB_PASSWORD` phải trùng mật khẩu hiện tại của role `english_web`; nếu vừa đổi mật khẩu trong PostgreSQL, cập nhật biến này trong đúng Run Configuration rồi Stop/Run Tomcat.
 
 `.env.example` chỉ là mẫu; Tomcat không tự đọc file này. Không ghi mật khẩu vào `persistence.xml`, README hoặc cấu hình Run được chia sẻ lên Git. `.idea/`, `.smarttomcat/`, `target/` và các file `.env` local được bỏ qua bởi Git.
 

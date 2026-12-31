@@ -5,9 +5,7 @@
 <c:url var="lessonUrl" value="/ui-preview">
     <c:param name="screen" value="lesson" />
 </c:url>
-<c:url var="uploadUrl" value="/ui-preview">
-    <c:param name="screen" value="upload" />
-</c:url>
+<c:url var="uploadUrl" value="/lessons/create" />
 
 <t:layout pageTitle="${pageTitle}" activePage="library" previewMode="${previewMode}">
     <section class="page-hero page-hero--small">
