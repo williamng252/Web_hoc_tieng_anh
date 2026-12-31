@@ -367,3 +367,8 @@ Kiểm tra tính hợp lệ của dữ liệu mẫu không phải là chạy ki�
 - Đồng bộ mã kịch bản chấm điểm với tài liệu này.
 - Không đánh dấu kiểm thử đạt trước khi thực thi.
 - Tuân theo tài liệu nghiệp vụ CORE-01 mới nhất.
+
+
+## LESS-01 / LESS-02 — Parser và đăng bài cộng đồng
+
+Các ca parser, validate metadata, upload storage và preview ticket có JUnit trong `src/test/java`. Luồng giao diện + PostgreSQL cần kiểm tra thủ công theo `INTELLIJ_SETUP_EPIC3.md`: một bài hợp lệ tạo một Lesson và đúng số ListeningSegment; SRT/URL lỗi hoặc request không có preview ticket không tạo dữ liệu; `created_by` phải bằng user trong session.
