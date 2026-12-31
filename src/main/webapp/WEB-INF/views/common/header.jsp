@@ -43,7 +43,7 @@
   <c:url var="pProfile" value="/ui-preview"><c:param name="screen" value="profile" /></c:url>
   <c:url var="pLibrary" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
   <c:url var="pLesson" value="/ui-preview"><c:param name="screen" value="lesson" /></c:url>
-  <c:url var="pUpload" value="/ui-preview"><c:param name="screen" value="upload" /></c:url>
+  <c:url var="pUpload" value="/lessons/create" />
   <c:url var="pMyLessons" value="/ui-preview"><c:param name="screen" value="my-lessons" /></c:url>
   <c:url var="pPractice" value="/ui-preview"><c:param name="screen" value="practice" /></c:url>
   <c:url var="pResult" value="/ui-preview"><c:param name="screen" value="result" /></c:url>
