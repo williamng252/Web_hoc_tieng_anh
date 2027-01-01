@@ -463,9 +463,9 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|------------|---|---|
-| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Xuân Nhật  | Chưa nhận | … |
-| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | Chưa nhận | … |
+|---|---|------------|------------|---|
+| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Minh Quân  | Hoàn thành | … |
+| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Minh Quân  | Hoàn thành | … |
 
 **File liên quan** · MyLessonsServlet; LessonUpdateServlet; LessonDeleteServlet; LessonService; views/lesson/
 
@@ -494,8 +494,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|-----------|---|
+| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm  | … |
 
 **File liên quan** · views/practice/; assets/js/dictation-player.js
 
