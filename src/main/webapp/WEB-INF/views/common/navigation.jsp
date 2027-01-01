@@ -1,6 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:url var="libraryUrl" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
+<c:url var="libraryUrl" value="/lessons" />
 <c:url var="uploadUrl" value="/lessons/create" />
 <c:url var="myLessonsUrl" value="/lessons/mine" />
 <c:url var="practiceUrl" value="/ui-preview"><c:param name="screen" value="practice" /></c:url>
