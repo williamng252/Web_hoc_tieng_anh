@@ -58,6 +58,18 @@ Trong cấu hình Smart Tomcat, phần **Before launch**, thêm **Run Maven Goal
 
 Bấm **Apply → OK → Run**. Mở [Home](http://localhost:8080/english-web/home), đổi cổng nếu đã cấu hình cổng khác.
 
+
+## 2.1. Nâng cấp database đang có từ PRA-05 lên PRA-06
+
+PRA-06 bổ sung ba cột vào `listening_attempts`: `completed_at`, `study_active` và `study_last_heartbeat_at`. Database mới tạo từ schema JPA đã có sẵn các cột này. Với database PRA-05 đang có dữ liệu, cần chạy migration **một lần** trước khi Run Tomcat:
+
+1. Mở pgAdmin → chọn database `english_web_jpa` → Tools → Query Tool.
+2. Mở file `database/migrations/V20270102__pra06_attempt_results_and_study_time.sql`, chạy toàn bộ nội dung.
+3. Kiểm tra bảng `listening_attempts` có ba cột mới; mọi attempt và `study_seconds` cũ được giữ nguyên.
+4. Giữ `DB_SCHEMA_ACTION=init` hoặc chuyển sang `validate`; Hibernate sẽ validate schema đã nâng cấp, không tự thêm cột vào schema không trống.
+
+Không chạy migration này trên schema khác tên nếu `DB_URL` đang trỏ sang database khác. Script dùng `ADD COLUMN IF NOT EXISTS`, có thể chạy lại an toàn nếu thao tác bị gián đoạn.
+
 ## 3. Hệ thống tự tạo bảng và nạp dữ liệu như thế nào?
 
 Với `DB_SCHEMA_ACTION=init` và `DB_SEED_DEMO=true`, nhóm giữ nguyên hai biến này cho các lần chạy local sau:

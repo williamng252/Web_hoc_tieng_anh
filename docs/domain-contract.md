@@ -101,3 +101,12 @@ Các thành viên triển khai chức năng theo những quy tắc chung dưới
 | Gamification | Mỗi người dùng có tối đa 2 khiên bảo vệ streak. Các quy tắc chi tiết về streak, thưởng xu, XP, pet và lịch ôn từ được xác định tại RULE-01. |
 
 
+
+
+## PRA-06 — Chốt lượt luyện và thời gian học
+
+- `POST /attempts/complete` nhận `attemptId` duy nhất. Server khóa `ListeningAttempt` theo user trong session; xác minh trên toàn bộ các segment có token luyện được rằng mọi từ đều có một bản ghi `AttemptAnswer.openedWords` đúng vị trí, đúng token gốc và nguồn `CORRECT` hoặc `HINT`. Mỗi segment có thể được luyện theo thứ tự bất kỳ.
+- Điểm được tính lại từ số nguồn `CORRECT` chia tổng token của toàn bài; nguồn `HINT` chỉ hoàn tất tiến độ, không cộng điểm. Không nhận `completed=true`, số điểm, số từ đúng/tổng từ hay timestamp từ client.
+- `GET /attempts/result?attemptId=...` chỉ đọc kết quả đã hoàn thành thuộc user session. `GET /attempts/history` trả từng attempt riêng của user, không gộp các lần luyện lại.
+- `POST /attempts/time` nhận `START`, `HEARTBEAT`, `PAUSE`; server dùng UTC clock để cộng `studySeconds`. Client chỉ gửi trạng thái, không gửi thời lượng. Client gửi heartbeat 10 giây khi trang đang visible/focused và có tương tác trong 20 giây gần nhất hoặc player đang chạy. Tab hidden/blur/pagehide dừng khoảng đo. Server bỏ qua khoảng heartbeat vượt 30 giây; đây là timeout guard, không cộng thời gian tab treo.
+- Việc bấm hoàn thành lặp lại có tính idempotent: kết quả/điểm/thời gian đã chốt không đổi. Không trao xu/XP/streak ở PRA-06; các trường kết quả là dữ liệu đầu vào cho RULE-01.

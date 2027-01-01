@@ -40,6 +40,24 @@ test("three clips replay their exact bounds and rapid switching stops the old cl
   assert.equal(calls.at(-1)[0], "play");
 });
 
+test("study-time signal reports playing only while the active clip is actually playing", () => {
+  let state = 5;
+  const player = {
+    cueVideoById() {}, loadVideoById() {}, pauseVideo() {},
+    getCurrentTime: () => 2, getPlayerState: () => state
+  };
+  const controls = createSegmentPlayer(player, "fixture", () => {});
+  controls.select({ startSeconds: 1, endSeconds: 4 });
+  controls.play();
+  assert.equal(controls.isPlaying(), false);
+  state = 1;
+  controls.onStateChange(1);
+  assert.equal(controls.isPlaying(), true);
+  state = 2;
+  controls.onStateChange(2);
+  assert.equal(controls.isPlaying(), false);
+});
+
 test("embedded Play resumes a paused clip without repeated pauses and replays a finished clip once", () => {
   const calls = [];
   let time = 30.25;
