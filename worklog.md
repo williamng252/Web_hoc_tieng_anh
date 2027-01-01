@@ -521,7 +521,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 - [x] Deploy WAR mới trên Tomcat riêng cổng 18082; `python src/test/scripts/pra01-integration.py http://localhost:18082/english-web` đạt: JSP/DTO, CSRF, nhập sai, gợi ý, từ chối request cũ, ba đoạn và làm lại. Smoke test xác nhận `/lessons` và `/practice-demo` cùng hoạt động sau merge.
 - [x] Kiểm tra lại trên trình duyệt: phát ba đoạn tới thông báo cuối đoạn, nghe lại đoạn 1 và bấm nghe lại nhanh ở đoạn 3; mở toàn bộ đoạn 1 giữ nguyên đoạn; mở từng từ đến từ cuối đoạn 2 giữ nguyên đoạn; chuyển bằng **Đoạn tiếp theo**; hoàn tất đoạn cuối và làm lại. Viewport mobile 390 × 844 px hiển thị các nút/tiến độ, không tràn ngang và phát được sau khi làm lại.
 
-**Phần chờ tích hợp dữ liệu thật** · Nút **Bắt đầu luyện nghe** ở trang chi tiết gửi POST `/attempts/start` chưa có `AttemptStartServlet` xử lý. Tạo lượt luyện và DTO từ lesson/segments thật thuộc **PRA-03**; chấm đáp án/gợi ý/lưu tiến độ thuộc các story PRA tiếp theo; nối player với API thật và nghiệm thu hai tài khoản thuộc **INT-01**. `/practice-demo` tiếp tục là fixture theo session, không ghi ListeningAttempt vào DB và không dùng lời mẫu làm transcript thật. Không đánh dấu các phần tích hợp này là đã hoàn thành trong PRA-01.
+**Tích hợp với PRA-03/PRA-04** · Màn luyện thật dùng bố cục ba cột trên desktop và xếp dọc trên mobile. Có thanh tua đồng bộ với đoạn SRT, danh sách đoạn cuộn riêng, tốc độ phát theo video và phím tắt tự gán lưu trong trình duyệt. Video dừng ở cuối đoạn kể cả khi phát sau khi tua, hoặc khi đoạn vừa được chấm hoàn thành. Phím bổ trợ như Ctrl có thể gán riêng và chỉ chạy khi được nhấn/thả một mình. Hộp Cài đặt luyện nghe có công tắc riêng cho tiếng gõ và tiếng hoàn thành đoạn, lưu trên trình duyệt. Tiếng gõ dùng một mẫu phím 60 ms cắt từ bản thu người dùng cung cấp và phát một lần cho mỗi ký tự gõ. Báo hoàn thành dùng file chime người dùng cung cấp. `/practice-demo` vẫn dùng fixture theo session, phục vụ kiểm tra player độc lập.
 
 ### Story PRA-02 · Hàm chấm đáp án và đối chiếu từ
 
@@ -567,7 +567,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-03-BE | Tạo lượt luyện và nạp dữ liệu đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| PRA-03-BE | Tạo lượt luyện và nạp dữ liệu đoạn. Bàn giao theo checklist bên dưới. | Anh Quân | Đã merge | #22 |
 
 **File liên quan** · AttemptStartServlet; PracticeService; AttemptDB; SegmentDB; DTO player
 
@@ -575,9 +575,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Hai user tạo lượt luyện riêng trên cùng bài.
-- [ ] User học lại tạo attempt mới; lesson không tồn tại bị từ chối.
-- [ ] Không thể gửi userId khác để tạo lượt luyện hộ người khác.
+- [x] Hai user tạo lượt luyện riêng trên cùng bài.
+- [x] User học lại tạo attempt mới; lesson không tồn tại bị từ chối.
+- [x] Không thể gửi userId khác để tạo lượt luyện hộ người khác.
 
 ### Story PRA-04 · Nộp câu trả lời, chấm và lưu từng đoạn
 
@@ -587,15 +587,16 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Nhận một từ hoặc gợi ý WORD/SEGMENT cho đúng vị trí hiện tại; xác nhận attempt thuộc user và segment thuộc lesson của attempt.
+- Tự chấm từ hoặc cụm từ khi người học gõ. Gợi ý WORD/SEGMENT áp dụng cho đoạn đang chọn. Server xác nhận quyền sở hữu, kiểm tra segment và vị trí từ của chính đoạn đó.
 - Lấy transcript ở server, gọi hàm chấm hoặc mở gợi ý, lưu nguồn mở từng từ và cập nhật tiến độ/thống kê trong transaction.
 - Xử lý gửi lại request và hai tab; không cộng dồn số từ hoặc tạo bản ghi trùng.
+- Cho tua hoặc chọn đoạn khác khi chưa xong. Khi cả đoạn đã được xử lý, giữ kết quả và chờ người học bấm **Tiếp theo** để chuyển đoạn và phát ngay từ mốc bắt đầu. Video tự dừng khi tới cuối đoạn mới.
 
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-04-BE | Nộp câu trả lời, chấm và lưu từng đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| PRA-04-BE | Nộp câu trả lời, chấm và lưu từng đoạn. Bàn giao theo checklist bên dưới. | Anh Quân | Hoàn thành | … |
 
 **File liên quan** · AttemptAnswerServlet; PracticeService; AttemptAnswerDB; AttemptDB; DTO kết quả
 
@@ -603,10 +604,12 @@ M1 · MVP luyện nghe · P0 · 8 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Kết quả chấm và câu trả lời còn sau restart.
-- [ ] Gửi segment của bài khác hoặc attempt của user khác bị chặn.
-- [ ] Nộp lặp cùng vị trí hoặc hai tab không tăng điểm/gợi ý nhiều lần; request cũ nhận trạng thái hiện tại.
-- [ ] Response có kết quả cần hiển thị sau khi nộp, không tin số điểm client gửi.
+- [x] Kết quả chấm và câu trả lời còn sau restart PostgreSQL.
+- [x] Gửi segment của bài khác hoặc attempt của user khác bị chặn.
+- [x] Nộp lặp cùng vị trí hoặc hai tab không tăng điểm/gợi ý nhiều lần; request cũ nhận trạng thái hiện tại.
+- [x] Response có kết quả cần hiển thị sau khi nộp, không tin số điểm client gửi.
+
+**Kiểm thử cập nhật** · 48 test Maven đạt trên PostgreSQL riêng, 8 test JavaScript đạt. Đã thử trên Tomcat việc tự chấm nhiều từ, làm đoạn khác rồi quay lại, CSRF và request lặp. Edge với player mô phỏng đã kiểm tra tô màu từ, bấm Tiếp theo, tua vào vùng trống, tự dừng sau khi tua, Ctrl phát lại không ảnh hưởng Ctrl+C và khôi phục đoạn cũ. Sau restart PostgreSQL thử nghiệm, truy vấn xác nhận vẫn có 4 từ đúng và đáp án của 2 đoạn. Đã thử luồng gõ và tua trên video thật, kiểm tra nút Tiếp theo tự phát trên player mô phỏng, cùng hai công tắc và mẫu âm thanh trên Edge. Luồng mở lại cả lượt từ giao diện thuộc PRA-05.
 
 ### Story PRA-05 · Lưu tiến độ và tiếp tục bài đang học
 
@@ -616,7 +619,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Load lại đúng attempt, đoạn và từ đang học, mặt nạ, các từ đã mở và nguồn mở.
+- Load lại đúng attempt, mở đoạn gần nhất đã lưu, mặt nạ và nguồn của các từ đã mở. Hiển thị đúng các đoạn đã hoàn thành dù người học làm không theo thứ tự.
 - Sắp xếp theo position đoạn/từ; giữ mặt nạ với từ chưa mở và nguồn CORRECT/HINT để khôi phục điểm.
 - Phân biệt Tiếp tục và Làm lại; chỉ chủ attempt được resume.
 
@@ -645,7 +648,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Phạm vi**
 
-- Server kiểm tra toàn bộ từ đã được xử lý, tính điểm từ số từ tự nhập đúng chia tổng số từ và thời gian học hợp lệ.
+- Server kiểm tra toàn bộ từ của mọi đoạn luyện được đã được xử lý. Người học có thể làm các đoạn theo thứ tự bất kỳ. Điểm tính từ số từ tự nhập đúng chia tổng số từ và thời gian học được tính theo hợp đồng.
 - Không coi toàn bộ thời gian mở tab là thời gian học; xử lý pause/tab ẩn/timeout theo hợp đồng.
 - Hiển thị trang kết quả và danh sách lượt học của user; nộp hoàn thành lặp không đổi kết quả nhiều lần.
 

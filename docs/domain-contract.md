@@ -20,8 +20,8 @@ ID Java hiện là String chứa UUID; PostgreSQL dùng UUID. DB-01 chịu trác
 - User đăng nhiều Lesson qua createdBy. User học nhiều Lesson qua ListeningAttempt; mỗi lần học lại là một attempt mới.
 - Lesson chứa ít nhất một ListeningSegment. position bắt đầu 0, liên tục, timestamp hữu hạn và 0 <= startSeconds < endSeconds. Service kiểm tra endSeconds không vượt thời lượng bài; durationSeconds là số giây nguyên làm tròn lên khi cần.
 - VocabularyCard, Pet và StudyStreak có userId để DAO xác định chủ sở hữu; User giữ nguyên các thuộc tính tài khoản. Một User có nhiều thẻ, một pet và một streak (unique user_id).
-- Attempt.answers ánh xạ theo position, chứa phần transcript đã mở theo thứ tự; phần chưa bắt đầu là null. currentSegmentIndex và currentWordIndex bắt đầu từ 0, là vị trí đoạn và từ tiếp theo cần xử lý. revealedWordCount đếm từ mở bằng gợi ý trong toàn lượt; correctWordCount đếm từ tự nhập đúng. totalWordCount là tổng từ của toàn bài, correctWordCount + revealedWordCount <= totalWordCount. completed đánh dấu đã xử lý hết tất cả từ. Chi tiết lưu attempt_answers (attempt_id + segment_id), gồm tiến độ, nguồn mở từng từ (CORRECT/HINT), và dữ liệu đã mở để resume; DB-01 chốt schema và khóa ngoại.
-- Quy ước ghi đáp án JPA: `getAnswers()` tổng hợp projection chỉ đọc từ các `AttemptAnswer`; không có field `answers` hay setter. Service khóa attempt trong transaction, tìm đáp án trong `getSegmentAnswers()` theo segment ID hoặc tạo mới bằng `addSegmentAnswer(segment)`, persist đáp án mới rồi gọi `openWord(...)`; đồng bộ bộ đếm toàn lượt và chuyển đoạn trước commit. Xem ví dụ tại [README, mục 8](../README.md#8-lưu-đáp-án-luyện-nghe-qua-attemptanswer--quy-ước-cho-pra).
+- Attempt.answers ánh xạ theo position gốc, chứa phần transcript đã mở theo thứ tự; phần chưa bắt đầu là null. currentSegmentIndex và currentWordIndex trên Attempt ghi nhận đoạn và vị trí của lần lưu gần nhất, bắt đầu từ 0. Vị trí từ dùng để chấm lấy từ AttemptAnswer của đoạn được chọn. revealedWordCount đếm từ mở bằng gợi ý trong toàn lượt; correctWordCount đếm từ tự nhập đúng. totalWordCount là tổng từ của toàn bài, correctWordCount + revealedWordCount <= totalWordCount. completed đánh dấu đã xử lý hết tất cả từ. Chi tiết lưu attempt_answers (attempt_id + segment_id), gồm tiến độ, nguồn mở từng từ (CORRECT/HINT), và dữ liệu đã mở để resume; DB-01 chốt schema và khóa ngoại.
+- Quy ước ghi đáp án JPA: `getAnswers()` tổng hợp projection chỉ đọc từ các `AttemptAnswer`; không có field `answers` hay setter. Service khóa attempt trong transaction, tìm đáp án theo cặp attempt/segment hoặc tạo bằng `addSegmentAnswer(segment)`, persist đáp án mới rồi gọi `openWord(...)`; đồng bộ bộ đếm toàn lượt trước commit. Xem ví dụ tại [README, mục 8](../README.md#8-lưu-đáp-án-luyện-nghe-qua-attemptanswer--quy-ước-cho-pra).
 - Model không dùng trực tiếp làm JSON public. passwordHash, phần transcript chưa mở và dữ liệu riêng người khác không xuất hiện ở response. Servlet dùng DTO/view attributes có các field cần thiết.
 
 ## Session, quyền và route đề xuất
@@ -42,7 +42,8 @@ Session currentUserId (String UUID), currentUserRole (String USER/ADMIN); CSRF t
 | POST | /lessons/update, /lessons/delete | lessonId, trường được phép sửa |
 | POST | /attempts/start | lessonId |
 | GET | /attempts/resume | attemptId |
-| POST | /attempts/answer | attemptId, segmentId, wordIndex, answerText (một từ) |
+| GET | /attempts/segment | attemptId, segmentId. Đọc đoạn được chọn và tiến độ của lượt hiện tại. |
+| POST | /attempts/answer | attemptId, segmentId, wordIndex, answerText. Thêm batch=true nếu gửi nhiều từ liên tiếp. |
 | POST | /attempts/hint | attemptId, segmentId, wordIndex, mode (WORD hoặc SEGMENT) |
 | POST | /attempts/complete | attemptId |
 | GET | /attempts/result | attemptId |
@@ -52,18 +53,18 @@ Session currentUserId (String UUID), currentUserRole (String USER/ADMIN); CSRF t
 
 ## Hợp đồng giữa frontend và backend
 
-Dữ liệu mở player (JSON hoặc DTO chuyển qua JSP, chưa triển khai):
+Dữ liệu mở player từ PRA-03 (JSON hoặc DTO chuyển qua JSP):
 
 ```json
 {"attemptId":"uuid-attempt","lessonId":"uuid-lesson","youtubeVideoId":"abcdefghijk","currentSegmentIndex":0,"currentWordIndex":0,"completed":false,"segments":[{"id":"uuid-segment","position":0,"startSeconds":0.5,"endSeconds":4.2}],"maskedWords":["*","****","*******"],"correctWordCount":0,"revealedWordCount":0,"totalWordCount":3}
 ```
 
-Các ID trên là minh họa. Ví dụ transcript server giữ là “I love English”. Backend chia transcript thành các từ, bỏ khác biệt hoa/thường, dấu câu và khoảng trắng khi so sánh. Quy ước token: tách theo khoảng trắng, bỏ dấu câu ở hai đầu token, bỏ token rỗng, giữ dấu nháy/gạch nối bên trong từ. Giữ nguyên chữ và dấu câu gốc khi hiển thị từ đã mở. Đoạn có 0 token sau chuẩn hóa được bỏ qua khi tạo và xử lý lượt luyện. Trong DTO, `position` và `currentSegmentIndex` là chỉ số liên tục từ 0 trên danh sách đoạn luyện được. ID và timestamp vẫn lấy từ đoạn gốc, và PRA-04/PRA-05 phải dùng cùng tập đoạn đã lọc. Nếu cả bài có 0 token, trả `409 NO_PRACTICE_WORDS` trước khi tạo lượt. Backend sinh mặt nạ theo độ dài từ chuẩn hóa, gửi dấu sao cho từ chưa mở; chỉ hiển thị từ đã mở. Mỗi lần nhập chỉ nhận một token; rỗng hoặc nhiều token bị từ chối.
+Các ID trên là minh họa. Ví dụ transcript server giữ là “I love English”. Backend chia transcript thành các từ, bỏ khác biệt hoa/thường, dấu câu và khoảng trắng khi so sánh. Quy ước token: tách theo khoảng trắng, bỏ dấu câu ở hai đầu token, bỏ token rỗng, giữ dấu nháy/gạch nối bên trong từ. Giữ nguyên chữ và dấu câu gốc khi hiển thị từ đã mở. Đoạn có 0 token sau chuẩn hóa được bỏ qua khi tạo và xử lý lượt luyện. Trong DTO, `position` và `currentSegmentIndex` là chỉ số liên tục từ 0 trên danh sách đoạn luyện được. ID và timestamp vẫn lấy từ đoạn gốc, và PRA-04/PRA-05 phải dùng cùng tập đoạn đã lọc. Nếu cả bài có 0 token, trả `409 NO_PRACTICE_WORDS` trước khi tạo lượt. Backend sinh mặt nạ theo độ dài từ chuẩn hóa, gửi dấu sao cho từ chưa mở; chỉ hiển thị từ đã mở. Khi nhập liền câu, player gửi các từ từ vị trí chưa mở đầu tiên sau một khoảng ngừng gõ ngắn. Backend kiểm tra các từ liên tiếp theo thứ tự, lưu phần đúng trước từ sai và trả vị trí để người học sửa tiếp. Request không có `batch=true` vẫn chỉ nhận một từ.
 
-- POST /attempts/answer nhận đúng từ tại vị trí server đang chờ. Đúng thì mở từ, tăng correctWordCount một lần, tiến tới từ tiếp theo. Sai thì giữ nguyên vị trí và điểm, cho thử lại.
+- POST /attempts/answer chấm từ vị trí đang chờ của đoạn được gửi. Mỗi từ đúng chỉ tăng correctWordCount một lần. Khi gặp từ sai, vị trí dừng ở từ đó; các từ đúng đã lưu trước đó vẫn giữ điểm.
 - POST /attempts/hint mode WORD mở từ hiện tại và tiến một vị trí, tăng revealedWordCount một lần. Mode SEGMENT mở toàn bộ từ còn lại của đoạn hiện tại, cộng số từ vừa mở vào revealedWordCount. Các từ tự nhập đúng trước đó giữ điểm.
-- Sau khi hoàn tất đoạn, trả kết quả đoạn và tiến sang đoạn tiếp theo; hoàn tất đoạn cuối đánh dấu lượt đủ điều kiện hoàn thành. Nút hiện toàn bộ chỉ áp dụng đoạn hiện tại, không mở các đoạn sau.
-- Resume trả mặt nạ và trạng thái từ đã mở, vị trí đang luyện và điểm để refresh không mất tiến độ. Kiểm tra ownership, segment thuộc lesson, vị trí segment/word khớp trạng thái server. Gửi lại hoặc hai tab dùng vị trí cũ phải trả lỗi 409 kèm trạng thái hiện tại, không cộng điểm/gợi ý hai lần. Các cập nhật thực hiện trong một transaction, khóa bản ghi attempt khi xử lý. /attempts/complete chỉ chốt sau khi mọi từ đã được mở và xử lý lặp không thay đổi điểm.
+- Khi hết từ trong đoạn, `segmentCompleted=true` và player giữ đoạn để người học xem lại rồi bấm **Tiếp theo**. `wordStates` cho biết từng từ là `HIDDEN`, `CORRECT` hay `HINT`; `completedSegmentIds` liệt kê mọi đoạn đã xong. PRA-06 chốt qua `/attempts/complete` khi tổng từ đúng và gợi ý bằng tổng từ của lượt.
+- Trong lượt đang mở, GET /attempts/segment trả tiến độ của bất kỳ đoạn luyện được thuộc bài đó. Tua tới khoảng trống giữa các đoạn vẫn phát được video; player tạm ẩn phần nhập đáp án. Resume toàn lượt sau refresh hoặc đăng nhập lại thuộc PRA-05. Server kiểm tra ownership, segment thuộc lesson và wordIndex của đoạn. Request cũ nhận 409 kèm trạng thái của đoạn đó. Ghi đáp án, gợi ý và bộ đếm toàn lượt dùng cùng transaction và khóa bản ghi attempt.
 
 Ví dụ sau khi tự nhập đúng I:
 

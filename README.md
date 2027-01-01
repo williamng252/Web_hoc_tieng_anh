@@ -124,16 +124,16 @@ DBUtil quản lý EntityManagerFactory và pool. Service dùng Transactions đ�
 
 Ví dụ `getAnswers()` trả `["Good morning.", null, null]`. Sửa list trả về cũng bị từ chối. JPA ánh xạ theo field nên getter này không tạo cột `answers`; Entity cũng không giữ bản sao answers riêng trong bộ nhớ. Nếu cần bean/DTO có setter để nhận dữ liệu request, tạo DTO riêng.
 
-`getSegmentAnswers()` trả danh sách đáp án theo đoạn đã lưu. Service tìm đáp án theo segment ID trong danh sách này; nếu chưa có thì gọi `addSegmentAnswer(segment)` để tạo. Hàm thêm chỉ tạo mới; Service không gọi lại cho đoạn đã có đáp án. PK ghép ở database bảo vệ trùng cặp attempt/segment.
+`getSegmentAnswers()` trả danh sách đáp án theo đoạn đã lưu. Service tìm đáp án theo cặp attempt/segment qua `AttemptAnswerDB`; nếu chưa có thì gọi `addSegmentAnswer(segment)` để tạo. Hàm thêm chỉ tạo mới; Service không gọi lại cho đoạn đã có đáp án. PK ghép ở database bảo vệ trùng cặp attempt/segment.
 
 ### Luồng Service và DAO thống nhất
 
 1. Servlet lấy userId từ session và dữ liệu request rồi gọi Service.
-2. Trong `Transactions.run(...)`, tải attempt bằng `EntityManager.find(..., LockModeType.PESSIMISTIC_WRITE)`. Cả nộp từ và gợi ý phải khóa cùng attempt trước khi đọc/ghi tiến độ.
-3. Service kiểm tra quyền sở hữu, chưa hoàn thành, segment thuộc lesson và đúng đoạn hiện tại. So sánh wordIndex từ request với cursor hiện tại; request cũ/hai tab phải trả 409, không mở thêm từ hay cộng điểm.
+2. Trong `Transactions.run(...)`, tải attempt của đúng người dùng bằng `AttemptDB.findOwnedForUpdate(...)` với `PESSIMISTIC_WRITE`. Cả nộp từ và gợi ý phải khóa cùng attempt trước khi đọc/ghi tiến độ.
+3. Service kiểm tra quyền sở hữu, chưa hoàn thành, segment thuộc lesson. So sánh wordIndex từ request với cursor của AttemptAnswer cho đoạn được chọn; request cũ/hai tab phải trả 409, không mở thêm từ hay cộng điểm.
 4. Service lấy transcript và token gốc từ server, chấm theo CORE-01. Nhập sai không gọi `openWord`, không tăng cursor/điểm. Không tin text gốc, CORRECT/HINT hoặc bộ đếm do client gửi.
-5. Tìm đáp án trong `getSegmentAnswers()` theo segment ID. Nếu chưa có, gọi `addSegmentAnswer(segment)` và `persist` đáp án mới; rồi `openWord` từng từ hợp lệ. Ghi tiến độ/bộ đếm của attempt trong **cùng transaction**.
-6. Xử lý chuyển đoạn/hoàn tất theo CORE-01 rồi dựng DTO trước khi transaction đóng. DAO nhận cùng EntityManager; DAO không tự commit.
+5. Tìm đáp án qua `AttemptAnswerDB` theo cặp attempt/segment. Nếu chưa có, gọi `addSegmentAnswer(segment)` và `persist` đáp án mới; rồi `openWord` từng từ hợp lệ. Ghi tiến độ/bộ đếm của attempt trong **cùng transaction**.
+6. Dựng DTO của đoạn được yêu cầu trước khi transaction đóng. Khi đoạn xong, người học chủ động bấm Tiếp theo. DAO nhận cùng EntityManager; DAO không tự commit.
 
 ### Ví dụ phần ghi dữ liệu
 
@@ -141,9 +141,8 @@ Ví dụ `getAnswers()` trả `["Good morning.", null, null]`. Sửa list trả 
 
 ```java
 // em được Transactions.run(...) truyền vào Service và DAO.
-AttemptAnswer answer = attempt.getSegmentAnswers().stream()
-        .filter(item -> item.getSegment().getId().equals(segment.getId()))
-        .findFirst().orElse(null);
+AttemptAnswer answer = attemptAnswers.find(em, UUID.fromString(attempt.getId()),
+        UUID.fromString(segment.getId()));
 if (answer == null) {
     answer = attempt.addSegmentAnswer(segment);
     em.persist(answer);
@@ -160,7 +159,7 @@ if (source == AttemptAnswer.Source.CORRECT) {
     attempt.setRevealedWordCount(attempt.getRevealedWordCount() + 1);
 }
 
-// Service tiếp tục xử lý chuyển đoạn/hoàn tất và studySeconds trước commit.
+// Service giữ đoạn đang xem khi hoàn thành. PRA-06 chốt kết quả và thời gian học.
 // Dựng DTO tại đây khi quan hệ lazy vẫn truy cập được.
 List<String> openedText = new ArrayList<>(attempt.getAnswers());
 ```
@@ -181,7 +180,7 @@ transactions.run(em -> {
 
 - `openWord` yêu cầu vị trí tiếp theo, không cho mở lại cùng từ. Hàm này không tự chấm, không kiểm tra từ khớp transcript hoặc giới hạn tổng từ; Service làm các kiểm tra đó.
 - Với HINT SEGMENT, gọi `openWord(..., HINT)` theo thứ tự cho từng từ còn lại của đoạn hiện tại, tăng tổng revealedWordCount đúng số từ mới mở; không thay nguồn/điểm các từ CORRECT trước đó.
-- Khi hết đoạn, Service chuyển currentSegmentIndex và đặt currentWordIndex về vị trí đầu đoạn tiếp theo. Với đoạn cuối, xử lý completed theo hợp đồng chung. Cursor trên AttemptAnswer vẫn giữ số từ đã mở trong đoạn đó.
+- Khi hết từ, Service trả trạng thái hoàn thành của đoạn. Nút Tiếp theo, thanh tua và danh sách đoạn dùng `GET /attempts/segment` để đọc đoạn được chọn. Cursor trên AttemptAnswer giữ vị trí riêng của từng đoạn.
 - Entity managed được Hibernate theo dõi thay đổi và ghi khi flush/commit. Không cần merge lại attempt đã managed. Không dùng merge một attempt detached để ghi cả cây đáp án: quan hệ hiện chỉ cascade PERSIST, không cascade MERGE.
 - Tải lại attempt trong transaction mới để resume. Đọc `getAnswers()`, `getSegmentAnswers()` và `getOpenedWords()` trong transaction hoặc chuyển sang DTO trước khi EntityManager đóng. Không đưa nguyên Entity/transcript chưa mở ra JSON.
 - Lỗi ở bất kỳ bước ghi nào phải đi ra khỏi `Transactions.run(...)` để rollback cả đáp án, từng từ và bộ đếm. Không bắt lỗi rồi tiếp tục commit transaction đó.
