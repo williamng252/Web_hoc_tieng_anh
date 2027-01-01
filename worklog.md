@@ -539,7 +539,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-02-BE | Hàm chấm đáp án và đối chiếu từ. Bàn giao theo checklist bên dưới. | Thành Huy |đang làm | … |
+| PRA-02-BE | Hàm chấm đáp án và đối chiếu từ. Bàn giao theo checklist bên dưới. | Thành Huy | Hoàn thành | … |
 
 **File liên quan** · service/AnswerGradingService; dto/GradingResult; unit test
 
@@ -547,9 +547,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Có test từ đúng/sai/rỗng, nhiều token, khác dấu câu/hoa thường, thử lại, gợi ý một từ và cả đoạn; kiểm tra cursor, mặt nạ và điểm.
-- [ ] Đếm số từ đúng không vượt tổng số từ.
-- [ ] Cùng input cho cùng output; không phụ thuộc Servlet hoặc DB.
+- [x] Có test từ đúng/sai/rỗng, nhiều token, khác dấu câu/hoa thường, thử lại, gợi ý một từ và cả đoạn; kiểm tra cursor, mặt nạ và điểm.
+- [x] Đếm số từ đúng không vượt tổng số từ.
+- [x] Cùng input cho cùng output; không phụ thuộc Servlet hoặc DB.
 
 ### Story PRA-03 · Tạo lượt luyện và nạp dữ liệu đoạn
 
