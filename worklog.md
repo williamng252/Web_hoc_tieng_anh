@@ -444,9 +444,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] User thứ hai tìm và mở được bài do user thứ nhất đăng.
-- [ ] Lọc trả đúng dữ liệu; không hardcode danh sách mẫu.
-- [ ] Không gửi toàn bộ transcript đáp án vào dữ liệu khởi tạo màn luyện.
+- [x] User thứ hai tìm và mở được bài do user thứ nhất đăng.
+- [x] Lọc trả đúng dữ liệu; không hardcode danh sách mẫu.
+- [x] Không gửi toàn bộ transcript đáp án vào dữ liệu khởi tạo màn luyện.
 
 ### Story LESS-04 · Bài của tôi và quyền sửa/xóa bài
 
