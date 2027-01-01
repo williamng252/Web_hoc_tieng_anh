@@ -435,8 +435,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| LESS-03-FE | Dựng thư viện và trang chi tiết. Lọc theo chủ đề/trình độ, mở bài và hiển thị danh sách trống. | Thành Huy | Đang làm | … |
-| LESS-03-BE | Truy vấn thư viện và chi tiết bài. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Đang làm | … |
+| LESS-03-FE | Dựng thư viện và trang chi tiết. Lọc theo chủ đề/trình độ, mở bài và hiển thị danh sách trống. | Thành Huy | Hoàn thành | #18 |
+| LESS-03-BE | Truy vấn thư viện và chi tiết bài. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Hoàn thành | #18 |
 
 **File liên quan** · LessonListServlet; LessonDetailServlet; LessonDB; views/lesson/
 
@@ -444,9 +444,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] User thứ hai tìm và mở được bài do user thứ nhất đăng.
-- [ ] Lọc trả đúng dữ liệu; không hardcode danh sách mẫu.
-- [ ] Không gửi toàn bộ transcript đáp án vào dữ liệu khởi tạo màn luyện.
+- [x] User thứ hai tìm và mở được bài do user thứ nhất đăng.
+- [x] Lọc trả đúng dữ liệu; không hardcode danh sách mẫu.
+- [x] Không gửi toàn bộ transcript đáp án vào dữ liệu khởi tạo màn luyện.
 
 ### Story LESS-04 · Bài của tôi và quyền sửa/xóa bài
 
