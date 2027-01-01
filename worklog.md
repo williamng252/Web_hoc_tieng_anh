@@ -464,8 +464,8 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|------------|---|
-| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Xuân Nhật  | đang làm   | … |
-| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật  | đang làm   | … |
+| LESS-04-FE | Làm màn Bài của tôi. Cho sửa hoặc xác nhận xóa, hiển thị lý do khi bài có lịch sử luyện. | Minh Quân  | hoàn thành | … |
+| LESS-04-BE | Kiểm tra chủ bài và bảo toàn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Minh Quân  | hoàn thành | … |
 
 **File liên quan** · MyLessonsServlet; LessonUpdateServlet; LessonDeleteServlet; LessonService; views/lesson/
 
@@ -473,9 +473,9 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Sửa/xóa bài mình được khi đúng quy tắc, gọi trực tiếp URL của người khác bị chặn.
-- [ ] Có ca kiểm tra bài đã có lượt luyện.
-- [ ] Dữ liệu và file upload được xử lý nhất quán, không chỉ ẩn nút phía giao diện.
+- [x] Sửa/xóa bài mình được khi đúng quy tắc, gọi trực tiếp URL của người khác bị chặn.
+- [x] Có ca kiểm tra bài đã có lượt luyện.
+- [x] Dữ liệu và file upload được xử lý nhất quán, không chỉ ẩn nút phía giao diện.
 
 ## Epic 4 · Luyện nghe và lưu kết quả
 
@@ -494,8 +494,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|---|---|---|
-| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+|---|---|------------|------------|---|
+| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật  | đang làm   | … |
 
 **File liên quan** · views/practice/; assets/js/dictation-player.js
 
