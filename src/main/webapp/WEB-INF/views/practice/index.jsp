@@ -1,11 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="stateUrl" value="/practice-demo/state" />
+<c:url var="startAttemptUrl" value="/attempts/start" />
 <c:url var="answerUrl" value="/attempts/answer" />
 <c:url var="segmentUrl" value="/attempts/segment" />
 <c:url var="hintUrl" value="/attempts/hint" />
-<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="practice-sound-2" /></c:url>
+<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="pra05-resume-1" /></c:url>
 <c:url var="practiceCss" value="/assets/css/practice.css"><c:param name="v" value="workspace-4" /></c:url>
 <c:url var="typingSound" value="/assets/audio/practice-key.wav" />
 <c:url var="completionSound" value="/assets/audio/practice-complete.mp3" />
@@ -81,6 +83,13 @@
               <c:when test="${not empty practiceStartJson}">
                 <button type="button" class="button button--quiet button--small" data-previous disabled>Đoạn trước</button>
                 <button type="button" class="button button--primary button--small" data-next disabled>Tiếp theo</button>
+                <c:if test="${not empty lessonId}">
+                  <form method="post" action="${startAttemptUrl}" style="display:inline;">
+                    <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                    <input type="hidden" name="lessonId" value="${fn:escapeXml(lessonId)}">
+                    <button type="submit" class="button button--quiet button--small" data-restart>Làm lại</button>
+                  </form>
+                </c:if>
               </c:when>
               <c:otherwise>
                 <button type="button" class="button button--primary button--small" data-next disabled>Đoạn tiếp theo</button>

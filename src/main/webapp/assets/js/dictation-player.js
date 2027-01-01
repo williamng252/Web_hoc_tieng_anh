@@ -868,8 +868,12 @@ async function initPractice(root) {
 
   try {
     if (initialState) {
-      render(JSON.parse(initialState));
-      feedback("Lượt luyện đã được tạo.");
+      const parsed = JSON.parse(initialState);
+      render(parsed);
+      restoreDraft();
+      const hasProgress = parsed.correctWordCount > 0 || parsed.revealedWordCount > 0
+        || parsed.currentSegmentIndex > 0 || parsed.currentWordIndex > 0;
+      feedback(hasProgress ? "Đã khôi phục tiến độ luyện nghe." : "Lượt luyện đã được tạo.");
     } else {
       const response = await window.appFetch(stateUrl);
       if (!response.ok) throw new Error("Không tải được lượt thử.");

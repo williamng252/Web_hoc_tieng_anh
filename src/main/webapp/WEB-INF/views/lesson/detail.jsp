@@ -100,11 +100,29 @@
 
               <c:choose>
                 <c:when test="${not empty sessionScope.currentUserId}">
-                  <form method="post" action="${startAttemptUrl}">
-                    <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}">
-                    <input type="hidden" name="lessonId" value="${fn:escapeXml(lesson.id)}">
-                    <button type="submit" class="button button--primary button--block">Bắt đầu luyện nghe →</button>
-                  </form>
+                  <c:choose>
+                    <c:when test="${not empty resumableAttemptId}">
+                      <c:url var="resumeAttemptUrl" value="/attempts/resume">
+                        <c:param name="attemptId" value="${resumableAttemptId}" />
+                      </c:url>
+                      <p class="answer-message" style="margin-bottom: 12px;">
+                        Bạn đang học dở (${resumableOpenedWords}/${resumableTotalWords} từ).
+                      </p>
+                      <a class="button button--primary button--block" href="${resumeAttemptUrl}">Tiếp tục luyện nghe →</a>
+                      <form method="post" action="${startAttemptUrl}" style="margin-top: 10px;">
+                        <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                        <input type="hidden" name="lessonId" value="${fn:escapeXml(lesson.id)}">
+                        <button type="submit" class="button button--outline button--block">Làm lại từ đầu</button>
+                      </form>
+                    </c:when>
+                    <c:otherwise>
+                      <form method="post" action="${startAttemptUrl}">
+                        <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                        <input type="hidden" name="lessonId" value="${fn:escapeXml(lesson.id)}">
+                        <button type="submit" class="button button--primary button--block">Bắt đầu luyện nghe →</button>
+                      </form>
+                    </c:otherwise>
+                  </c:choose>
                 </c:when>
                 <c:otherwise>
                   <a class="button button--primary button--block" href="${loginUrl}">Đăng nhập để bắt đầu luyện →</a>
