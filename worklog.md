@@ -627,8 +627,8 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-05-FE | Khôi phục trạng thái player. Mở lại đúng đoạn và câu đã gõ, phân biệt nút Tiếp tục với Làm lại. | … | Chưa nhận | … |
-| PRA-05-BE | Đọc tiến độ và đáp án theo đúng lượt. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| PRA-05-FE | Khôi phục trạng thái player. Mở lại đúng đoạn và câu đã gõ, phân biệt nút Tiếp tục với Làm lại. | Thành Huy | Hoàn thành | … |
+| PRA-05-BE | Đọc tiến độ và đáp án theo đúng lượt. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Hoàn thành | … |
 
 **File liên quan** · AttemptResumeServlet; PracticeService; AttemptDB; assets/js/dictation-player.js
 
@@ -636,9 +636,9 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Refresh, đóng/mở lại trình duyệt sau login và quay lại đều tiếp tục đúng bài/đoạn.
-- [ ] Không mất câu đã lưu hoặc lấy nhầm tiến độ người khác.
-- [ ] Làm lại tạo lượt mới và giữ kết quả lượt cũ.
+- [x] Refresh, đóng/mở lại trình duyệt sau login và quay lại đều tiếp tục đúng bài/đoạn.
+- [x] Không mất câu đã lưu hoặc lấy nhầm tiến độ người khác.
+- [x] Làm lại tạo lượt mới và giữ kết quả lượt cũ.
 
 ### Story PRA-06 · Hoàn thành lượt luyện, kết quả và lịch sử
 

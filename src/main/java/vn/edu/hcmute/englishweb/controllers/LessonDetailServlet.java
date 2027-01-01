@@ -5,11 +5,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 import vn.edu.hcmute.englishweb.business.Lesson;
+import vn.edu.hcmute.englishweb.business.ListeningAttempt;
+import vn.edu.hcmute.englishweb.data.AttemptDB;
 import vn.edu.hcmute.englishweb.data.DBUtil;
 import vn.edu.hcmute.englishweb.data.LessonDB;
+import vn.edu.hcmute.englishweb.service.SessionAuth;
 import vn.edu.hcmute.englishweb.service.Transactions;
 import vn.edu.hcmute.englishweb.util.YouTubeUrlParser;
 
@@ -19,6 +24,7 @@ public class LessonDetailServlet extends HttpServlet {
     private static final String VIEW = "/WEB-INF/views/lesson/detail.jsp";
 
     private final LessonDB lessonDB = new LessonDB();
+    private final AttemptDB attemptDB = new AttemptDB();
     private transient Transactions transactions;
 
     @Override
@@ -38,6 +44,8 @@ public class LessonDetailServlet extends HttpServlet {
             lessonId = request.getParameter("id");
         }
 
+        HttpSession session = request.getSession(false);
+        UUID currentUserId = parseUserId(session);
         String requestedId = lessonId;
         Optional<LessonDetailData> found = transactions.run(manager -> {
             Optional<Lesson> lesson = lessonDB.findDetailById(manager, requestedId);
@@ -45,7 +53,15 @@ public class LessonDetailServlet extends HttpServlet {
                 return Optional.empty();
             }
             long segmentCount = lessonDB.countSegments(manager, lesson.get().getId());
-            return Optional.of(new LessonDetailData(lesson.get(), segmentCount));
+            ListeningAttempt resumable = currentUserId == null ? null
+                    : attemptDB.findLatestIncompleteByUserAndLesson(
+                            manager, currentUserId, UUID.fromString(lesson.get().getId())).orElse(null);
+            String resumableId = resumable == null ? null : resumable.getId();
+            int openedWords = resumable == null ? 0
+                    : resumable.getCorrectWordCount() + resumable.getRevealedWordCount();
+            int totalWords = resumable == null ? 0 : resumable.getTotalWordCount();
+            return Optional.of(new LessonDetailData(
+                    lesson.get(), segmentCount, resumableId, openedWords, totalWords));
         });
 
         if (found.isEmpty()) {
@@ -66,9 +82,28 @@ public class LessonDetailServlet extends HttpServlet {
         request.setAttribute("lesson", lesson);
         request.setAttribute("segmentCount", found.get().segmentCount());
         request.setAttribute("youtubeVideoId", youtubeVideoId);
+        request.setAttribute("resumableAttemptId", found.get().resumableAttemptId());
+        request.setAttribute("resumableOpenedWords", found.get().resumableOpenedWords());
+        request.setAttribute("resumableTotalWords", found.get().resumableTotalWords());
         getServletContext().getRequestDispatcher(VIEW).forward(request, response);
     }
 
-    private record LessonDetailData(Lesson lesson, long segmentCount) {
+    private static UUID parseUserId(HttpSession session) {
+        if (session == null || !(session.getAttribute(SessionAuth.ATTR_USER_ID) instanceof String raw)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException invalid) {
+            return null;
+        }
+    }
+
+    private record LessonDetailData(
+            Lesson lesson,
+            long segmentCount,
+            String resumableAttemptId,
+            int resumableOpenedWords,
+            int resumableTotalWords) {
     }
 }

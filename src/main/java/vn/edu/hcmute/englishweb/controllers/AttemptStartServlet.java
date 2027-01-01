@@ -40,14 +40,13 @@ public class AttemptStartServlet extends HttpServlet {
             PracticeStart state = practice.start(user instanceof String id ? id : null,
                     request.getParameter("lessonId"));
             String payload = serialize(state);
-            response.setStatus(HttpServletResponse.SC_CREATED);
             if (json) {
+                response.setStatus(HttpServletResponse.SC_CREATED);
                 response.setContentType("application/json;charset=UTF-8");
                 response.getWriter().write(payload);
             } else {
-                request.setAttribute("pageTitle", "ListenLab | Luyện nghe");
-                request.setAttribute("practiceStartJson", payload);
-                request.getRequestDispatcher("/WEB-INF/views/practice/index.jsp").forward(request, response);
+                String resumeUrl = request.getContextPath() + "/attempts/resume?attemptId=" + state.attemptId();
+                response.sendRedirect(response.encodeRedirectURL(resumeUrl));
             }
         } catch (PracticeService.PracticeFailure failure) {
             if (json) {

@@ -34,6 +34,20 @@ class PracticeServiceTest {
         assertEquals("NO_PRACTICE_WORDS", failure.code());
     }
 
+    @Test
+    void resumeRejectsMissingSessionOrInvalidAttemptId() {
+        PracticeService service = new PracticeService(null);
+        PracticeService.PracticeFailure unauthenticated = assertThrows(PracticeService.PracticeFailure.class,
+                () -> service.resume(null, "00000000-0000-0000-0000-000000000001"));
+        assertEquals(401, unauthenticated.status());
+        assertEquals("LOGIN_REQUIRED", unauthenticated.code());
+
+        PracticeService.PracticeFailure invalidAttempt = assertThrows(PracticeService.PracticeFailure.class,
+                () -> service.resume("00000000-0000-0000-0000-000000000001", "not-a-uuid"));
+        assertEquals(400, invalidAttempt.status());
+        assertEquals("INVALID_ATTEMPT_ID", invalidAttempt.code());
+    }
+
     private static ListeningSegment segment(int position, String text) {
         ListeningSegment segment = new ListeningSegment();
         segment.setPosition(position);

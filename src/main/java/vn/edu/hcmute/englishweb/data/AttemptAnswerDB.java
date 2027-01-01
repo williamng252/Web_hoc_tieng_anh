@@ -13,7 +13,8 @@ public class AttemptAnswerDB {
 
     public List<AttemptAnswer> findByAttempt(EntityManager manager, UUID attemptId) {
         return manager.createQuery(
-                        "select a from AttemptAnswer a join fetch a.segment where a.attempt.id = :id",
+                        "select a from AttemptAnswer a join fetch a.segment s "
+                                + "where a.attempt.id = :id order by s.position asc",
                         AttemptAnswer.class)
                 .setParameter("id", attemptId)
                 .getResultList();

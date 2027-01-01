@@ -19,6 +19,7 @@ import vn.edu.hcmute.englishweb.data.LessonDB;
 import vn.edu.hcmute.englishweb.data.SegmentDB;
 import vn.edu.hcmute.englishweb.dto.GradingResult;
 import vn.edu.hcmute.englishweb.dto.PracticeProgress;
+import vn.edu.hcmute.englishweb.dto.PracticeResume;
 import vn.edu.hcmute.englishweb.dto.PracticeStart;
 import vn.edu.hcmute.englishweb.util.YouTubeUrlParser;
 
@@ -77,6 +78,38 @@ public final class PracticeService {
         return withSegment(sessionUserId, attemptId, segmentId,
                 (manager, attempt, playable, selected) ->
                         progress(manager, attempt, playable, selected, 200, null, null, ""));
+    }
+
+    /**
+     * Khôi phục đúng lượt luyện của user: kiểm tra quyền sở hữu, nạp lại đoạn gần nhất,
+     * mặt nạ từ, nguồn CORRECT/HINT và danh sách các đoạn đã hoàn thành.
+     */
+    public PracticeResume resume(String sessionUserId, String attemptId) {
+        UUID userId = parseId(sessionUserId, 401, "LOGIN_REQUIRED", "Vui lòng đăng nhập lại.");
+        UUID requestedAttempt = parseId(attemptId, 400, "INVALID_ATTEMPT_ID", "Mã lượt luyện không hợp lệ.");
+        return transactions.run(manager -> {
+            ListeningAttempt attempt = attempts.findOwnedWithLesson(manager, requestedAttempt, userId)
+                    .orElseThrow(() -> new PracticeFailure(404, "ATTEMPT_NOT_FOUND", "Không tìm thấy lượt luyện."));
+            Lesson lesson = attempt.getLesson();
+            String videoId;
+            try {
+                videoId = YouTubeUrlParser.parseVideoId(lesson.getYoutubeUrl());
+            } catch (IllegalArgumentException invalid) {
+                throw new PracticeFailure(409, "INVALID_LESSON_VIDEO", "Video của bài nghe không hợp lệ.");
+            }
+            List<PlayableSegment> playable = playableSegments(
+                    segments.findByLessonId(manager, lesson.getId()), grading);
+            int selected = clampSegmentIndex(attempt.getCurrentSegmentIndex(), playable.size());
+            PracticeProgress state = progress(manager, attempt, playable, selected, 200, null, null, "");
+            return new PracticeResume(lesson.getId(), videoId, state);
+        });
+    }
+
+    private static int clampSegmentIndex(int index, int size) {
+        if (index < 0 || index >= size) {
+            return 0;
+        }
+        return index;
     }
 
     public PracticeProgress submit(String sessionUserId, String attemptId, String segmentId,
