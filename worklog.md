@@ -524,7 +524,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-02-BE | Hàm chấm đáp án và đối chiếu từ. Bàn giao theo checklist bên dưới. | … |Thành Huy | … |
+| PRA-02-BE | Hàm chấm đáp án và đối chiếu từ. Bàn giao theo checklist bên dưới. | Thành Huy |đang làm | … |
 
 **File liên quan** · service/AnswerGradingService; dto/GradingResult; unit test
 
