@@ -156,7 +156,7 @@ final class LessonServletSupport {
                 + ",\"redirectUrl\":" + quote(redirectUrl) + "}");
     }
 
-    private static String quote(String value) {
+    static String quote(String value) {
         StringBuilder escaped = new StringBuilder(value.length() + 2).append('"');
         for (int i = 0; i < value.length(); i++) {
             char ch = value.charAt(i);

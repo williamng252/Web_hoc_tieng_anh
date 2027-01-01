@@ -473,9 +473,9 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Sửa/xóa bài mình được khi đúng quy tắc, gọi trực tiếp URL của người khác bị chặn.
-- [ ] Có ca kiểm tra bài đã có lượt luyện.
-- [ ] Dữ liệu và file upload được xử lý nhất quán, không chỉ ẩn nút phía giao diện.
+- [x] Sửa/xóa bài mình được khi đúng quy tắc, gọi trực tiếp URL của người khác bị chặn.
+- [x] Có ca kiểm tra bài đã có lượt luyện.
+- [x] Dữ liệu và file upload được xử lý nhất quán, không chỉ ẩn nút phía giao diện.
 
 ## Epic 4 · Luyện nghe và lưu kết quả
 
@@ -494,8 +494,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 **Task để nhận**
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
-|---|---|------------|-----------|---|
-| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật  | Đang làm  | … |
+|---|---|------------|------------|---|
+| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đã triển khai và nghiệm thu với fixture, chờ review | … |
 
 **File liên quan** · views/practice/; assets/js/dictation-player.js
 
@@ -503,10 +503,25 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Ít nhất 3 đoạn phát/nghe lại đúng khoảng thời gian.
-- [ ] Bấm nhanh/chuyển đoạn không để video tiếp tục ở đoạn cũ.
-- [ ] Có thông báo rõ khi video không khả dụng.
-- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01. Nhập sai giữ nguyên vị trí; gợi ý mở đúng phạm vi và không tăng điểm.
+- [x] Ba đoạn phát/nghe lại và dừng ở cuối đoạn. Đã kiểm tra YouTube IFrame thật trên Chromium và kiểm tra tham số bắt đầu/kết thúc bằng Node.
+- [x] Bấm nghe lại nhanh rồi chuyển đoạn dừng đoạn cũ. Đã kiểm tra trên trình duyệt và bằng test mô phỏng trạng thái buffering cũ.
+- [x] Có thông báo và link mở YouTube khi video không nhúng được, script tải lỗi hoặc player chưa sẵn sàng. Kiểm tra ba trường hợp lỗi bằng test JavaScript.
+- [x] Fixture trả mặt nạ và tiến độ từ server. Nhập sai giữ nguyên vị trí. Gợi ý mở đúng phạm vi, không tăng số từ tự nhập đúng. Đã kiểm tra trên Tomcat và bằng test Java.
+
+**Chạy thử** · Mở `/english-web/practice-demo` hoặc bấm **Luyện nghe**. Video thử dùng ba mốc 30.250–34.500, 39.125–43.750 và 51.500–55.875 giây. Từ mẫu dùng kiểm tra giao diện và phản hồi server, độc lập với lời thoại của video. Fixture lưu theo phiên và không ghi lượt luyện vào DB. API luyện thật và lưu tiến độ thuộc các story PRA tiếp theo và INT-01.
+
+**Chuyển đoạn theo thao tác người dùng** · Trong fixture PRA-01, mở hoặc nhập đúng từ cuối giữ nguyên mặt nạ đã mở và mốc phát của đoạn. Nút **Đoạn tiếp theo** chỉ bật khi mở hết từ và chỉ chuyển đoạn khi bấm. Đoạn cuối vẫn nghe lại được sau khi hoàn tất. Nút Play gốc của YouTube tiếp tục đoạn đã tạm dừng và vẫn dừng ở mốc cuối.
+
+**Kiểm thử** · `mvn verify` với `LESSON_DB_TESTS=true` và `PROFILE_DB_TESTS=true` đạt 36/36. `node --test src/test/js/dictation-player.test.cjs` đạt 3/3. Trên Tomcat thử cổng 18082, `python src/test/scripts/pra01-integration.py` kiểm tra JSP, CSRF, gợi ý giữ nguyên đoạn, chuyển đoạn thủ công, request cũ và làm lại. Chromium phát/nghe lại đủ ba đoạn bằng YouTube IFrame. Bản sửa đã thử mở toàn bộ đoạn 1, mở từng từ đến cuối đoạn 2, bấm **Đoạn tiếp theo**, và tạm dừng rồi bấm Play trực tiếp trên YouTube đến đúng mốc cuối đoạn. Giao diện mobile kiểm tra tại viewport 390 px ở lần nghiệm thu đầu.
+
+**Kiểm tra hồi quy sau pull/merge (2027-01-01)** · Kiểm tra nhánh `feat/pra-01` tại `6b5ae3d`, đối chiếu với bản PRA-01 `c0dd3ba`. Merge bổ sung LESS-03 và chuyển link thư viện ở trang chủ/navigation/footer sang `/lessons`; không thay đổi servlet/fixture, JSP/CSS/JavaScript hoặc test của PRA-01. Không phát hiện ảnh hưởng cần sửa trong phạm vi PRA-01; giữ trạng thái **Đã triển khai và nghiệm thu với fixture, chờ review**.
+
+- [x] Chạy lại `mvn verify` với `LESSON_DB_TESTS=true`, `PROFILE_DB_TESTS=true`, schema `validate`, không seed: 36 test đạt, 0 bỏ qua, 0 lỗi. Lần chạy trong sandbox không kết nối được PostgreSQL; chạy lại với quyền kết nối local đã đạt.
+- [x] Chạy lại `node --test src/test/js/dictation-player.test.cjs`: 3/3 đạt, gồm biên ba đoạn, nghe lại/chuyển nhanh, Play gốc tiếp tục sau tạm dừng và các trạng thái lỗi player.
+- [x] Deploy WAR mới trên Tomcat riêng cổng 18082; `python src/test/scripts/pra01-integration.py http://localhost:18082/english-web` đạt: JSP/DTO, CSRF, nhập sai, gợi ý, từ chối request cũ, ba đoạn và làm lại. Smoke test xác nhận `/lessons` và `/practice-demo` cùng hoạt động sau merge.
+- [x] Kiểm tra lại trên trình duyệt: phát ba đoạn tới thông báo cuối đoạn, nghe lại đoạn 1 và bấm nghe lại nhanh ở đoạn 3; mở toàn bộ đoạn 1 giữ nguyên đoạn; mở từng từ đến từ cuối đoạn 2 giữ nguyên đoạn; chuyển bằng **Đoạn tiếp theo**; hoàn tất đoạn cuối và làm lại. Viewport mobile 390 × 844 px hiển thị các nút/tiến độ, không tràn ngang và phát được sau khi làm lại.
+
+**Phần chờ tích hợp dữ liệu thật** · Nút **Bắt đầu luyện nghe** ở trang chi tiết gửi POST `/attempts/start` chưa có `AttemptStartServlet` xử lý. Tạo lượt luyện và DTO từ lesson/segments thật thuộc **PRA-03**; chấm đáp án/gợi ý/lưu tiến độ thuộc các story PRA tiếp theo; nối player với API thật và nghiệm thu hai tài khoản thuộc **INT-01**. `/practice-demo` tiếp tục là fixture theo session, không ghi ListeningAttempt vào DB và không dùng lời mẫu làm transcript thật. Không đánh dấu các phần tích hợp này là đã hoàn thành trong PRA-01.
 
 ### Story PRA-02 · Hàm chấm đáp án và đối chiếu từ
 

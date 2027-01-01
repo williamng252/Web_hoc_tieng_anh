@@ -25,7 +25,6 @@ public class UiPreviewServlet extends HttpServlet {
             Map.entry("library", "library"),
             Map.entry("lesson", "lesson-detail"),
             Map.entry("my-lessons", "my-lessons"),
-            Map.entry("practice", "practice"),
             Map.entry("result", "result"),
             Map.entry("history", "history"),
             Map.entry("profile", "profile"),
@@ -42,7 +41,6 @@ public class UiPreviewServlet extends HttpServlet {
             Map.entry("library", "Thư viện bài nghe"),
             Map.entry("lesson", "Chi tiết bài nghe"),
             Map.entry("my-lessons", "Bài nghe của tôi"),
-            Map.entry("practice", "Luyện nghe"),
             Map.entry("result", "Kết quả luyện tập"),
             Map.entry("history", "Lịch sử luyện tập"),
             Map.entry("profile", "Hồ sơ cá nhân"),
@@ -75,6 +73,11 @@ public class UiPreviewServlet extends HttpServlet {
 
         if ("my-lessons".equals(screen)) {
             response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/lessons/mine"));
+            return;
+        }
+
+        if ("practice".equals(screen)) {
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/practice-demo"));
             return;
         }
 
