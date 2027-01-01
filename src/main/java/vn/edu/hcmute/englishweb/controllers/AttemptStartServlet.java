@@ -49,7 +49,7 @@ public class AttemptStartServlet extends HttpServlet {
                 request.setAttribute("practiceStartJson", payload);
                 request.getRequestDispatcher("/WEB-INF/views/practice/index.jsp").forward(request, response);
             }
-        } catch (PracticeService.StartFailure failure) {
+        } catch (PracticeService.PracticeFailure failure) {
             if (json) {
                 LessonServletSupport.writeError(response, failure.status(), failure.code(), failure.getMessage());
             } else {

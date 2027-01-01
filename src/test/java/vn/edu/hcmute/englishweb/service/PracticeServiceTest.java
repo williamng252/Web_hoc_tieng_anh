@@ -27,7 +27,7 @@ class PracticeServiceTest {
 
     @Test
     void rejectsLessonsWithoutAnyPlayableWords() {
-        PracticeService.StartFailure failure = assertThrows(PracticeService.StartFailure.class,
+        PracticeService.PracticeFailure failure = assertThrows(PracticeService.PracticeFailure.class,
                 () -> PracticeService.initialState("attempt", "lesson", "abcDEF12345",
                         List.of(segment(0, "..."), segment(1, "— !")), grading));
         assertEquals(409, failure.status());

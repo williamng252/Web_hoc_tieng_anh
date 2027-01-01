@@ -285,17 +285,109 @@ class LessonManagementDatabaseTest {
             return null;
         });
 
-        var missing = assertThrows(PracticeService.StartFailure.class,
+        var missing = assertThrows(PracticeService.PracticeFailure.class,
                 () -> practice.start(owner, UUID.randomUUID().toString()));
         assertEquals(404, missing.status());
 
         byte[] punctuation = bytes("1\n00:00:00,000 --> 00:00:02,000\n... !\n");
         String noWords = service.create(owner, "Punctuation only", VIDEO, "Travel", "A1", punctuation);
         lessonIds.add(noWords);
-        var empty = assertThrows(PracticeService.StartFailure.class, () -> practice.start(owner, noWords));
+        var empty = assertThrows(PracticeService.PracticeFailure.class, () -> practice.start(owner, noWords));
         assertEquals("NO_PRACTICE_WORDS", empty.code());
         assertEquals(0L, transactions.run(manager ->
                 new LessonDB().countAttempts(manager, UUID.fromString(noWords))).longValue());
+    }
+
+    @Test void practiceAnswersLockTheCursorAndPersistHintsAcrossSessions() throws Exception {
+        byte[] withGap = bytes("1\n00:00:00,000 --> 00:00:01,000\nOriginal words.\n\n"
+                + "2\n00:00:01,000 --> 00:00:02,000\n...\n\n"
+                + "3\n00:00:02,000 --> 00:00:03,000\nSecond sentence.\n");
+        String lessonId = service.create(owner, "Practice with a gap", VIDEO, "Travel", "A1", withGap);
+        lessonIds.add(lessonId);
+        PracticeService practice = new PracticeService(database);
+        var start = practice.start(owner, lessonId);
+        String first = start.segments().get(0).id();
+        String second = start.segments().get(1).id();
+        String attempt = start.attemptId();
+        var other = practice.start(stranger, addLesson(stranger));
+
+        assertEquals(404, assertThrows(PracticeService.PracticeFailure.class,
+                () -> practice.submit(stranger, attempt, first, 0, PracticeService.Action.WORD, null)).status());
+        assertEquals(400, assertThrows(PracticeService.PracticeFailure.class,
+                () -> practice.submit(owner, attempt, other.segments().get(0).id(), 0,
+                        PracticeService.Action.WORD, null)).status());
+
+        var wrong = practice.submit(owner, attempt, first, 0, PracticeService.Action.ANSWER, "different");
+        assertEquals(Boolean.FALSE, wrong.correct());
+        assertEquals(0, wrong.currentWordIndex());
+        assertEquals(start.maskedWords(), wrong.maskedWords());
+
+        var pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch startTogether = new CountDownLatch(1);
+        try {
+            java.util.concurrent.Callable<vn.edu.hcmute.englishweb.dto.PracticeProgress> answer = () -> {
+                ready.countDown();
+                if (!startTogether.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("Test start timed out");
+                return practice.submit(owner, attempt, first, 0, PracticeService.Action.ANSWER, "original!");
+            };
+            var left = pool.submit(answer);
+            var right = pool.submit(answer);
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            startTogether.countDown();
+            var results = List.of(left.get(10, TimeUnit.SECONDS), right.get(10, TimeUnit.SECONDS));
+            assertEquals(List.of(200, 409), results.stream().map(r -> r.status()).sorted().toList());
+            for (var result : results) {
+                assertEquals(1, result.correctWordCount());
+                assertEquals(List.of("Original", "*****"), result.maskedWords());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        var early = practice.submit(owner, attempt, second, 0, PracticeService.Action.BATCH, "second incorrect");
+        assertEquals(1, early.currentSegmentIndex());
+        assertEquals(1, early.currentWordIndex());
+        assertFalse(early.correct());
+        assertEquals(List.of("Second", "********"), early.maskedWords());
+        assertEquals(2, early.correctWordCount());
+        assertEquals(List.of("CORRECT", "HIDDEN"), early.wordStates());
+
+        var resumed = practice.readSegment(owner, attempt, first);
+        assertEquals(List.of("Original", "*****"), resumed.maskedWords());
+        assertEquals(1, resumed.currentWordIndex());
+
+        var next = practice.submit(owner, attempt, first, 1, PracticeService.Action.WORD, null);
+        assertEquals(List.of("Original", "words."), next.maskedWords());
+        assertEquals(0, next.currentSegmentIndex());
+        assertTrue(next.segmentCompleted());
+        assertEquals(List.of(first), next.completedSegmentIds());
+        assertEquals(1, next.revealedWordCount());
+        assertEquals(409, practice.submit(owner, attempt, first, 1, PracticeService.Action.WORD, null).status());
+
+        var last = practice.submit(owner, attempt, second, 1, PracticeService.Action.SEGMENT, null);
+        assertTrue(last.segmentCompleted());
+        assertEquals(List.of("Second", "sentence."), last.maskedWords());
+        assertEquals(2, last.revealedWordCount());
+        assertEquals(2, last.correctWordCount());
+        assertEquals(List.of(first, second), last.completedSegmentIds());
+
+        try (DBUtil reconnected = DBUtil.start()) {
+            var stale = new PracticeService(reconnected)
+                    .submit(owner, attempt, second, 0, PracticeService.Action.SEGMENT, null);
+            assertEquals(409, stale.status());
+            assertEquals(last.maskedWords(), stale.maskedWords());
+            assertEquals(2, stale.revealedWordCount());
+            new Transactions(reconnected).run(manager -> {
+                ListeningAttempt stored = manager.find(ListeningAttempt.class, UUID.fromString(attempt));
+                assertEquals(2, stored.getSegmentAnswers().size());
+                var saved = stored.getSegmentAnswers().stream()
+                        .filter(segment -> segment.getSegment().getId().equals(first)).findFirst().orElseThrow();
+                assertEquals(AttemptAnswer.Source.CORRECT, saved.getOpenedWords().get(0).getSource());
+                assertEquals(AttemptAnswer.Source.HINT, saved.getOpenedWords().get(1).getSource());
+                return null;
+            });
+        }
     }
 
     private String addUser(String role) {
