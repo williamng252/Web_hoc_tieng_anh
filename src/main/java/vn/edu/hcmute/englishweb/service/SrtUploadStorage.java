@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.LinkOption;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
@@ -107,5 +108,17 @@ public final class SrtUploadStorage {
 
     public Path getDirectory() {
         return directory;
+    }
+
+    /** Delete only UUID-named source files owned by this store, never a caller-supplied path. */
+    public void deleteManaged(String storedFileName) throws IOException {
+        // Legacy/demo rows may refer to a source that was never uploaded to this store.
+        if (!isUuidFileName(storedFileName)) return;
+        Path target = directory.resolve(storedFileName);
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
+                && (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(target))) {
+            throw new IOException("Refusing to remove a non-regular SRT source.");
+        }
+        Files.deleteIfExists(target);
     }
 }

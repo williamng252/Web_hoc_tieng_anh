@@ -1584,3 +1584,14 @@ textarea.form-control { min-height: 120px; }
   .lesson-srt-row { grid-template-columns: 31px minmax(0, 1fr); gap: 9px; padding: 11px; }
   .lesson-srt-row__number { width: 27px; height: 26px; }
 }
+/* LESS-04: management styles are scoped to avoid changing practice/upload screens. */
+.lesson-management { display: grid; gap: 20px; }
+.lesson-management .form-panel { width: 100%; min-width: 0; }
+.lesson-management-title { overflow-wrap: anywhere; max-width: 34rem; }
+.lesson-management-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lesson-management-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; }
+.lesson-management-readonly { padding: 16px; border: 1px solid var(--color-line); border-radius: 10px; }
+.lesson-management-readonly dt { font-weight: 650; margin-top: 10px; }
+.lesson-management-readonly dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.lesson-management .lesson-management-delete { background: #a72c35; color: #fff; }
+.lesson-management .lesson-management-delete:hover { background: #86232b; }
