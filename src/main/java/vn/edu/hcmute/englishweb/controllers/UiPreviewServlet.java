@@ -73,6 +73,11 @@ public class UiPreviewServlet extends HttpServlet {
             return;
         }
 
+        if ("my-lessons".equals(screen)) {
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/lessons/mine"));
+            return;
+        }
+
         String view = VIEWS.get(screen);
         if (view == null) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND,

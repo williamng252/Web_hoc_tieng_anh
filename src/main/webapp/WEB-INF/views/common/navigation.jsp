@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:url var="libraryUrl" value="/ui-preview"><c:param name="screen" value="library" /></c:url>
 <c:url var="uploadUrl" value="/lessons/create" />
-<c:url var="myLessonsUrl" value="/ui-preview"><c:param name="screen" value="my-lessons" /></c:url>
+<c:url var="myLessonsUrl" value="/lessons/mine" />
 <c:url var="practiceUrl" value="/ui-preview"><c:param name="screen" value="practice" /></c:url>
 <c:url var="vocabularyUrl" value="/ui-preview"><c:param name="screen" value="vocabulary" /></c:url>
 <nav class="primary-navigation" id="primary-navigation" aria-label="Điều hướng chính">

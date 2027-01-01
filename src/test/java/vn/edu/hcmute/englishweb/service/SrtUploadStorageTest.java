@@ -16,6 +16,21 @@ class SrtUploadStorageTest {
     Path temporaryDirectory;
 
     @Test
+    void cleanupOnlyTouchesManagedRegularFilesAndNeverTraversesOutsideStorage() throws IOException {
+        Path webRoot = Files.createDirectories(temporaryDirectory.resolve("public-cleanup"));
+        SrtUploadStorage storage = SrtUploadStorage.forDirectory(temporaryDirectory.resolve("private-cleanup"), webRoot.toString());
+        Path outside = Files.writeString(temporaryDirectory.resolve("keep.srt"), "Keep this file");
+        storage.deleteManaged("../keep.srt");
+        assertTrue(Files.exists(outside));
+        String name = UUID.randomUUID() + ".srt";
+        Path managed = storage.publish(storage.stage(new byte[] {1}), name);
+        storage.deleteManaged(name);
+        assertFalse(Files.exists(managed));
+        Files.createDirectory(managed);
+        assertThrows(IOException.class, () -> storage.deleteManaged(name));
+    }
+
+    @Test
     void refusesUploadDirectoriesInsidePublicWebRoot() throws IOException {
         Path webRoot = Files.createDirectories(temporaryDirectory.resolve("public"));
         assertThrows(IOException.class, () -> SrtUploadStorage.forDirectory(
