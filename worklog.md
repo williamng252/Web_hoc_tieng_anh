@@ -495,7 +495,7 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|------------|------------|---|
-| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật  | đang làm   | … |
+| PRA-01-FE | Player nghe và phát lại từng đoạn. Bàn giao theo checklist bên dưới. | Xuân Nhật | Đã triển khai và nghiệm thu với fixture, chờ review | … |
 
 **File liên quan** · views/practice/; assets/js/dictation-player.js
 
@@ -503,10 +503,16 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Ít nhất 3 đoạn phát/nghe lại đúng khoảng thời gian.
-- [ ] Bấm nhanh/chuyển đoạn không để video tiếp tục ở đoạn cũ.
-- [ ] Có thông báo rõ khi video không khả dụng.
-- [ ] Có thể làm với fixture trước khi nối dữ liệu thật ở INT-01. Nhập sai giữ nguyên vị trí; gợi ý mở đúng phạm vi và không tăng điểm.
+- [x] Ba đoạn phát/nghe lại và dừng ở cuối đoạn. Đã kiểm tra YouTube IFrame thật trên Chromium và kiểm tra tham số bắt đầu/kết thúc bằng Node.
+- [x] Bấm nghe lại nhanh rồi chuyển đoạn dừng đoạn cũ. Đã kiểm tra trên trình duyệt và bằng test mô phỏng trạng thái buffering cũ.
+- [x] Có thông báo và link mở YouTube khi video không nhúng được, script tải lỗi hoặc player chưa sẵn sàng. Kiểm tra ba trường hợp lỗi bằng test JavaScript.
+- [x] Fixture trả mặt nạ và tiến độ từ server. Nhập sai giữ nguyên vị trí. Gợi ý mở đúng phạm vi, không tăng số từ tự nhập đúng. Đã kiểm tra trên Tomcat và bằng test Java.
+
+**Chạy thử** · Mở `/english-web/practice-demo` hoặc bấm **Luyện nghe**. Video thử dùng ba mốc 30.250–34.500, 39.125–43.750 và 51.500–55.875 giây. Từ mẫu dùng kiểm tra giao diện và phản hồi server, độc lập với lời thoại của video. Fixture lưu theo phiên và không ghi lượt luyện vào DB. API luyện thật và lưu tiến độ thuộc các story PRA tiếp theo và INT-01.
+
+**Chuyển đoạn theo thao tác người dùng** · Trong fixture PRA-01, mở hoặc nhập đúng từ cuối giữ nguyên mặt nạ đã mở và mốc phát của đoạn. Nút **Đoạn tiếp theo** chỉ bật khi mở hết từ và chỉ chuyển đoạn khi bấm. Đoạn cuối vẫn nghe lại được sau khi hoàn tất. Nút Play gốc của YouTube tiếp tục đoạn đã tạm dừng và vẫn dừng ở mốc cuối.
+
+**Kiểm thử** · `mvn verify` với `LESSON_DB_TESTS=true` và `PROFILE_DB_TESTS=true` đạt 36/36. `node --test src/test/js/dictation-player.test.cjs` đạt 3/3. Trên Tomcat thử cổng 18082, `python src/test/scripts/pra01-integration.py` kiểm tra JSP, CSRF, gợi ý giữ nguyên đoạn, chuyển đoạn thủ công, request cũ và làm lại. Chromium phát/nghe lại đủ ba đoạn bằng YouTube IFrame. Bản sửa đã thử mở toàn bộ đoạn 1, mở từng từ đến cuối đoạn 2, bấm **Đoạn tiếp theo**, và tạm dừng rồi bấm Play trực tiếp trên YouTube đến đúng mốc cuối đoạn. Giao diện mobile kiểm tra tại viewport 390 px ở lần nghiệm thu đầu.
 
 ### Story PRA-02 · Hàm chấm đáp án và đối chiếu từ
 
