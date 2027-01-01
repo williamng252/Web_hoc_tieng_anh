@@ -268,6 +268,36 @@ class LessonManagementDatabaseTest {
         }
     }
 
+    @Test void practiceCreatesSeparateAttemptsAndRejectsPunctuationOnlyLessons() {
+        String lessonId = addLesson(owner);
+        PracticeService practice = new PracticeService(database);
+        var first = practice.start(owner, lessonId);
+        var replay = practice.start(owner, lessonId);
+        var otherUser = practice.start(stranger, lessonId);
+        assertNotEquals(first.attemptId(), replay.attemptId());
+        assertNotEquals(first.attemptId(), otherUser.attemptId());
+        assertEquals(4, first.totalWordCount());
+        transactions.run(manager -> {
+            assertEquals(owner, manager.find(ListeningAttempt.class,
+                    UUID.fromString(first.attemptId())).getUser().getId());
+            assertEquals(stranger, manager.find(ListeningAttempt.class,
+                    UUID.fromString(otherUser.attemptId())).getUser().getId());
+            return null;
+        });
+
+        var missing = assertThrows(PracticeService.StartFailure.class,
+                () -> practice.start(owner, UUID.randomUUID().toString()));
+        assertEquals(404, missing.status());
+
+        byte[] punctuation = bytes("1\n00:00:00,000 --> 00:00:02,000\n... !\n");
+        String noWords = service.create(owner, "Punctuation only", VIDEO, "Travel", "A1", punctuation);
+        lessonIds.add(noWords);
+        var empty = assertThrows(PracticeService.StartFailure.class, () -> practice.start(owner, noWords));
+        assertEquals("NO_PRACTICE_WORDS", empty.code());
+        assertEquals(0L, transactions.run(manager ->
+                new LessonDB().countAttempts(manager, UUID.fromString(noWords))).longValue());
+    }
+
     private String addUser(String role) {
         String id = UUID.randomUUID().toString(); userIds.add(id);
         transactions.run(manager -> {
