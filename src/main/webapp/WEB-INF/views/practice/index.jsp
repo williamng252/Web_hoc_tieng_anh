@@ -2,16 +2,25 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="stateUrl" value="/practice-demo/state" />
-<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="pra01-2" /></c:url>
+<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="pra03-1" /></c:url>
 <c:url var="practiceCss" value="/assets/css/practice.css" />
 <t:layout pageTitle="${pageTitle}" activePage="practice">
   <link rel="stylesheet" href="${practiceCss}" />
-  <section class="practice-page practice-demo" data-practice data-state-url="${stateUrl}">
+  <section class="practice-page practice-demo" data-practice data-state-url="${stateUrl}"
+           data-initial-state="<c:out value='${practiceStartJson}' />">
     <div class="container">
       <div class="practice-top">
         <div>
-          <h1>Thử luyện nghe theo đoạn</h1>
-          <p>Video dùng để thử phát theo mốc. Các từ mẫu dùng để thử nhập và gợi ý, không phải phụ đề của video.</p>
+          <c:choose>
+            <c:when test="${not empty practiceStartJson}">
+              <h1>Luyện nghe theo đoạn</h1>
+              <p>Bạn có thể nghe đoạn đầu. Phần nhập đáp án và gợi ý sẽ được mở khi hoàn tất PRA-04.</p>
+            </c:when>
+            <c:otherwise>
+              <h1>Thử luyện nghe theo đoạn</h1>
+              <p>Video dùng để thử phát theo mốc. Các từ mẫu dùng để thử nhập và gợi ý, không phải phụ đề của video.</p>
+            </c:otherwise>
+          </c:choose>
         </div>
       </div>
       <div class="practice-layout">

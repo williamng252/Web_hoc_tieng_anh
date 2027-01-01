@@ -90,6 +90,7 @@ async function initPractice(root) {
   const submit = form.querySelector("button");
   const mediaButtons = ["play", "replay", "pause"].map(find);
   const stateUrl = root.dataset.stateUrl;
+  const initialState = root.dataset.initialState;
   let state;
   let busy = false;
   let controls;
@@ -120,11 +121,12 @@ async function initPractice(root) {
 
   function setControls() {
     const disabled = busy || !state;
+    const answerDisabled = disabled || Boolean(initialState);
     [input, submit, find("word"), find("segment")].forEach((element) => {
-      element.disabled = disabled || state.segmentCompleted;
+      element.disabled = answerDisabled || state.segmentCompleted;
     });
-    find("next").disabled = disabled || !state.segmentCompleted || state.completed;
-    find("reset").disabled = busy || !state;
+    find("next").disabled = answerDisabled || !state.segmentCompleted || state.completed;
+    find("reset").disabled = answerDisabled;
     mediaButtons.forEach((element) => { element.disabled = !controls || disabled; });
   }
 
@@ -177,7 +179,7 @@ async function initPractice(root) {
   }
 
   async function mutate(action) {
-    if (!state || busy) return;
+    if (!state || busy || initialState) return;
     const answer = input.value.trim();
     if (action === "answer" && (!answer || /\s/u.test(answer))) {
       feedback("Mỗi lần chỉ nhập một từ.", true);
@@ -235,10 +237,15 @@ async function initPractice(root) {
   });
 
   try {
-    const response = await window.appFetch(stateUrl);
-    if (!response.ok) throw new Error("Không tải được lượt thử.");
-    render(await response.json());
-    feedback("Mỗi lần nhập một từ hoặc dùng gợi ý.");
+    if (initialState) {
+      render(JSON.parse(initialState));
+      feedback("Lượt luyện đã được tạo.");
+    } else {
+      const response = await window.appFetch(stateUrl);
+      if (!response.ok) throw new Error("Không tải được lượt thử.");
+      render(await response.json());
+      feedback("Mỗi lần nhập một từ hoặc dùng gợi ý.");
+    }
   } catch (error) {
     feedback(error.message, true);
     report("Không có dữ liệu để phát. Hãy tải lại trang.");
