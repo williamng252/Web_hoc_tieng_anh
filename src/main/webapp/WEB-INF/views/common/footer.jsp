@@ -3,7 +3,7 @@
 <c:url var="homeUrl" value="/home" />
 <c:url var="libraryUrl" value="/lessons" />
 <c:url var="uploadUrl" value="/lessons/create" />
-<c:url var="historyUrl" value="/ui-preview"><c:param name="screen" value="history" /></c:url>
+<c:url var="historyUrl" value="/attempts/history" />
 <c:url var="vocabularyUrl" value="/ui-preview"><c:param name="screen" value="vocabulary" /></c:url>
 <footer class="site-footer">
   <div class="container footer-main">

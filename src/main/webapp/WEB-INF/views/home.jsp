@@ -3,7 +3,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="libraryUrl" value="/lessons" />
 <c:url var="uploadUrl" value="/lessons/create" />
-<c:url var="historyUrl" value="/ui-preview"><c:param name="screen" value="history" /></c:url>
+<c:url var="historyUrl" value="/attempts/history" />
 <c:url var="vocabularyUrl" value="/ui-preview"><c:param name="screen" value="vocabulary" /></c:url>
 <c:url var="profileUrl" value="/profile" />
 <t:layout pageTitle="${pageTitle}" activePage="home" previewMode="${previewMode}">
@@ -69,13 +69,8 @@
   <section class="section section-lessons" id="featured-lessons">
     <div class="container">
       <div class="section-heading section-heading--row">
-        <div><span class="eyebrow">THƯ VIỆN BÀI NGHE</span><h2>Một vài bài nghe để khám phá</h2><p>Nội dung dưới đây là dữ liệu minh họa cho cách hiển thị thẻ bài nghe.</p></div>
+        <div><span class="eyebrow">THƯ VIỆN BÀI NGHE</span><h2>Khám phá bài nghe cộng đồng</h2><p>Chọn bài nghe theo chủ đề và trình độ trong thư viện.</p></div>
         <a class="text-link" href="${libraryUrl}">Xem tất cả bài nghe <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="lesson-grid">
-        <t:lesson-card title="A Morning at the Coffee Shop" level="A2" topic="ĐỜI SỐNG" duration="03:42" description="Một cuộc trò chuyện ngắn khi gọi đồ uống và thanh toán." author="Nội dung minh họa" href="${libraryUrl}" />
-        <t:lesson-card title="Planning a Weekend Trip" level="B1" topic="DU LỊCH" duration="05:16" description="Hai người bạn trao đổi kế hoạch cho chuyến đi cuối tuần." author="Nội dung minh họa" href="${libraryUrl}" />
-        <t:lesson-card title="A Small Change, A Big Impact" level="B2" topic="LỐI SỐNG" duration="06:08" description="Một đoạn chia sẻ về những thay đổi nhỏ trong sinh hoạt." author="Nội dung minh họa" href="${libraryUrl}" />
       </div>
     </div>
   </section>

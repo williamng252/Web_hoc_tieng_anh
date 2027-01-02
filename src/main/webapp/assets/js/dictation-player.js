@@ -649,6 +649,16 @@ async function initPractice(root) {
       return row;
     }));
     setControls();
+    const saveVocabularyLink = find("save-vocabulary");
+    if (initialState && saveVocabularyLink) {
+      const canSaveSegment = Boolean(state.segmentCompleted && !outsideSegment && segment?.id);
+      saveVocabularyLink.hidden = !canSaveSegment;
+      if (canSaveSegment) {
+        const attempt = encodeURIComponent(state.attemptId);
+        const segmentId = encodeURIComponent(segment.id);
+        saveVocabularyLink.href = `${root.dataset.vocabularyCreateUrl}?attemptId=${attempt}&segmentId=${segmentId}`;
+      }
+    }
     if (initialState && changed && !outsideSegment) {
       const list = find("segments");
       const active = list.querySelector("[aria-current='step']");

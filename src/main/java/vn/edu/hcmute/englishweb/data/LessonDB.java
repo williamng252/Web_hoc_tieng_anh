@@ -31,7 +31,9 @@ public class LessonDB {
      * Lấy danh sách bài nghe cộng đồng theo bộ lọc topic và level.
      * Chỉ JOIN FETCH createdBy để hiển thị tên người đăng; không load segments/transcript.
      */
-    public List<Lesson> findCommunityLessons(EntityManager manager, String topic, String level) {
+    public List<Lesson> findCommunityLessons(EntityManager manager, String topic, String level,
+                                             String search, String author, String duration,
+                                             String subtitles, String sort) {
         StringBuilder jpql = new StringBuilder(
                 "SELECT l FROM Lesson l JOIN FETCH l.createdBy u WHERE 1 = 1");
 
@@ -44,9 +46,40 @@ public class LessonDB {
         if (hasLevel) {
             jpql.append(" AND UPPER(l.level) = :level");
         }
-        jpql.append(" ORDER BY l.createdAt DESC");
+        if (!search.isEmpty()) {
+            jpql.append(" AND (LOCATE(LOWER(:search), LOWER(l.title)) > 0"
+                    + " OR LOCATE(LOWER(:search), LOWER(l.topic)) > 0)");
+        }
+        if (!author.isEmpty()) {
+            jpql.append(" AND LOCATE(LOWER(:author), LOWER(u.fullName)) > 0");
+        }
+        jpql.append(switch (duration) {
+            case "short" -> " AND l.durationSeconds < 300";
+            case "medium" -> " AND l.durationSeconds BETWEEN 300 AND 600";
+            case "long" -> " AND l.durationSeconds > 600";
+            default -> "";
+        });
+        String hasSegments = "EXISTS (SELECT s.id FROM ListeningSegment s WHERE s.lesson = l)";
+        if ("with".equals(subtitles)) {
+            jpql.append(" AND ").append(hasSegments);
+        } else if ("without".equals(subtitles)) {
+            jpql.append(" AND NOT ").append(hasSegments);
+        }
+        jpql.append(" ORDER BY ").append(switch (sort) {
+            case "oldest" -> "l.createdAt ASC";
+            case "shortest" -> "l.durationSeconds ASC";
+            case "longest" -> "l.durationSeconds DESC";
+            case "title" -> "LOWER(l.title) ASC";
+            default -> "l.createdAt DESC";
+        }).append(", l.id ASC");
 
         TypedQuery<Lesson> query = manager.createQuery(jpql.toString(), Lesson.class);
+        if (!search.isEmpty()) {
+            query.setParameter("search", search);
+        }
+        if (!author.isEmpty()) {
+            query.setParameter("author", author);
+        }
         if (hasTopic) {
             query.setParameter("topic", topic.strip().toLowerCase(Locale.ROOT));
         }

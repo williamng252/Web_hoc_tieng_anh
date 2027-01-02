@@ -656,8 +656,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-06-FE | Làm trang kết quả và lịch sử. Hiển thị điểm, thời gian và từng lần học lại từ dữ liệu server. | … | Chưa nhận | … |
-| PRA-06-BE | Chốt kết quả và truy vấn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| PRA-06-FE | Làm trang kết quả và lịch sử. Hiển thị điểm, thời gian và từng lần học lại từ dữ liệu server. | Nhựt Quân | Hoàn Thành | … |
+| PRA-06-BE | Chốt kết quả và truy vấn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Hoàn Thành | … |
 
 **File liên quan** · AttemptCompleteServlet; ResultServlet; HistoryServlet; PracticeService; views/practice/
 
@@ -685,9 +685,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | … | Chưa nhận | … |
-| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
-| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | … | Chưa nhận | … |
+| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
+| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
+| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
 
 **File liên quan** · UI/Servlet/Service/DAO của luồng MVP; docs/test-results.md
 
@@ -695,9 +695,15 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Luồng hoàn chỉnh chạy trên Tomcat 10.1 + PostgreSQL, không dùng dữ liệu giả ở UI.
-- [ ] Có ghi kết quả thử và cách tái hiện, kể cả kiểm tra sau restart.
-- [ ] Main có bản MVP chạy được trước khi ưu tiên hiệu ứng pet hoặc chức năng mở rộng.
+- [x] Luồng luyện bài thật chạy trên Tomcat 10.1 + PostgreSQL, dùng lesson/SRT và kết quả từ database; khu vực prototype riêng vẫn còn để tham khảo.
+- [x] Có ghi kết quả thử và cách tái hiện, kể cả kiểm tra sau restart.
+- [ ] Main có bản MVP chạy được trước khi ưu tiên hiệu ứng pet hoặc chức năng mở rộng. Chờ review, merge và kiểm tra trên main.
+
+**Kiểm thử tích hợp local (02/01/2027)** · Nhánh `feat/int-01`, PostgreSQL 17 database sạch tách riêng, Tomcat 10.1.61; `DB_SCHEMA_ACTION=init`, `DB_SEED_DEMO=false`, thư mục SRT riêng. User A đăng video YouTube và SRT ba đoạn; user B tìm bài theo chủ đề/trình độ, mở chi tiết và tạo lượt. Nhập sai giữ cursor, nhập đúng từng đoạn, khôi phục tiến độ, hoàn thành và xem điểm 100%; user A không được xem lượt của B; học lại tạo attempt khác. Restart Tomcat với `DB_SCHEMA_ACTION=validate`, đăng nhập lại B: bài đăng, lịch sử và kết quả vẫn còn. Kiểm tra trên Chromium với tài khoản thử bổ sung: nhập đúng đoạn đầu, refresh giữ tiến độ, dùng gợi ý hai đoạn còn lại và kết quả 33,33% (2/6 từ đúng, 4 từ gợi ý). Video kiểm thử và câu SRT chỉ dùng kiểm tra kỹ thuật, không khẳng định lời SRT khớp nội dung video.
+
+**Sửa tích hợp** · Link Luyện nghe dẫn tới thư viện thật để chọn bài; lịch sử trên trang chủ/footer và alias cũ dẫn đến lịch sử thật. Bỏ thẻ bài mẫu và thanh preview khỏi trang chủ. `/practice-demo` vẫn là đường dẫn fixture riêng. `mvn verify` đạt (các test database cần biến môi trường riêng bị bỏ qua); `node --test src/test/js/dictation-player.test.cjs` đạt 9/9. Chưa kết luận hoàn thành trên main.
+
+**Tái hiện thủ công** · Dùng database PostgreSQL sạch riêng và thư mục upload ngoài webroot, đặt `DB_SCHEMA_ACTION=init`, `DB_SEED_DEMO=false`, chạy Tomcat. Đăng ký A và B; A đăng YouTube URL hợp lệ cùng SRT ít nhất 3 đoạn và xem trước trước khi lưu. B đăng nhập, vào Thư viện, lọc và mở bài A; bấm bắt đầu, nhập từng đoạn và thử refresh giữa lượt; hoàn thành, xem điểm/lịch sử rồi luyện lại. Dừng Tomcat, chạy lại với `DB_SCHEMA_ACTION=validate`, đăng nhập B và kiểm tra lại bài, lịch sử, kết quả. Với database đã có dữ liệu, áp dụng migration PRA-06 trước khi chạy bản này.
 
 ## Epic 5 · Ôn từ và duy trì thói quen học
 
@@ -718,7 +724,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | Nhựt Quân | Có bản nháp 0.1, chờ nhóm review | … |
 
 **File liên quan** · docs/business-rules.md; bộ ví dụ kỳ vọng
 
@@ -748,8 +754,8 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | … | Chưa nhận | … |
-| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | Nhựt Quân | Đã triển khai local, chờ kiểm thử tích hợp/review | … |
+| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đã triển khai local, chờ kiểm thử tích hợp/review | … |
 
 **File liên quan** · VocabularyServlet; VocabularyService; VocabularyDB; views/vocabulary/
 
@@ -777,8 +783,8 @@ M2 · Hoàn thiện chức năng · P1 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| VOC-02-FE | Dựng màn ôn thẻ. Hiển thị thẻ đến hạn, gửi phản hồi và báo khi đã ôn hết. | … | Chưa nhận | … |
-| VOC-02-BE | Tính lịch ôn và cập nhật thẻ. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| VOC-02-FE | Dựng màn ôn thẻ. Hiển thị thẻ đến hạn, gửi phản hồi và báo khi đã ôn hết. | Thành Huy | Đang làm | … |
+| VOC-02-BE | Tính lịch ôn và cập nhật thẻ. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Đang làm | … |
 
 **File liên quan** · VocabularyReviewServlet; VocabularyService; VocabularyDB; views/vocabulary/review.jsp
 
@@ -875,6 +881,14 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 - [ ] Level, XP và coins tồn tại sau restart; không âm.
 - [ ] User không tự gửi coins/XP để sửa số dư.
 - [ ] Không thêm shop, thức ăn hoặc tiến hóa phức tạp ngoài luật nhóm.
+
+### Bàn giao RULE-01 và VOC-01 (02/01/2027) — Nhựt Quân
+
+- **RULE-01:** thêm `docs/business-rules.md` phiên bản `0.1-draft`. Tài liệu có bảng quy tắc, ví dụ cùng ngày/ngày kế tiếp/nghỉ 1–3 ngày với 0/1/2 khiên, bộ đếm khi kho đầy, request gửi lại, đề xuất xu/XP/pet và lịch ôn. Những nội dung chưa có trong CORE-01 được ghi rõ là đề xuất chờ nhóm duyệt; chưa thêm code GAM-01/02/03 hoặc VOC-02.
+- **VOC-01-BE:** thêm `VocabularyServlet`, `VocabularyService`, `VocabularyDB`, DTO. User ID luôn lấy từ `currentUserId`; truy vấn đọc/sửa/xóa lọc theo `userId`; cập nhật/xóa khóa thẻ trong transaction; nguồn câu và từ lấy từ segment của attempt thuộc user, chỉ được dùng khi toàn bộ token đã được lưu trong `AttemptAnswer`.
+- **VOC-01-FE:** thêm trang danh sách, form lưu từ/cụm từ từ đoạn đã luyện, sửa nghĩa và xác nhận xóa; thay link prototype bằng route `/vocabulary`; thêm nút lưu vào màn luyện nghe khi segment hoàn tất. JSP dùng `c:out`/`fn:escapeXml`; có kiểm tra cụm từ liên tiếp trong transcript.
+- Không thêm quan hệ/danh sách `VocabularyCard` vào `User`, không thay đổi schema và không trao xu/XP/streak. Thẻ mới ở `reviewLevel = 0`, `nextReviewDate = null`; lịch ôn chờ VOC-02 sau khi RULE-01 được duyệt.
+- Thêm `docs/voc-01-test-checklist.md` và `VocabularyTextRulesTest`. Bộ test JavaScript hiện có chạy đạt 9/9. Chưa chạy `mvn verify` hoặc test JPA/PostgreSQL/Tomcat trong môi trường tạo file vì không có lệnh Maven; các ca tích hợp hai user/ownership/CSRF vẫn cần chạy theo checklist.
 
 ## Epic 6 · Quản trị website
 
@@ -1081,13 +1095,3 @@ M3 · Kiểm thử và bàn giao · P1 · 5 giờ dự kiến cho cả story
 - [ ] Bộ bàn giao mở được, có dữ liệu demo phù hợp và không chứa mật khẩu production.
 
 Một người điều phối tài liệu, tất cả thành viên tự viết/kiểm tra phần mình làm. Nếu nhóm chốt chỉ demo local thì điều chỉnh phụ thuộc OPS-02.
-
-
-## Bàn giao triển khai PRA-06 — 02/01/2027
-
-- Thêm server completion với khóa `PESSIMISTIC_WRITE`, kiểm tra mọi token từ `AttemptAnswer` của mọi playable segment, đối chiếu token gốc và nguồn `CORRECT`/`HINT`; chốt kết quả idempotent.
-- Thêm `ResultServlet`, `HistoryServlet`, DTO cho kết quả/lịch sử và hai trang JSP lấy dữ liệu server. Lịch sử phân biệt mỗi attempt; chỉ attempt completed mới có điểm.
-- Thêm `AttemptTimeServlet` và time policy: heartbeat 10 giây, cửa sổ tương tác 20 giây, timeout interval server 30 giây; hidden/blur/pagehide gửi PAUSE. Không nhận thời lượng/timestamp client.
-- Thêm migration cho database PRA-05 hiện hữu; database trống nhận cột qua JPA. Đã bổ sung hướng dẫn nâng cấp trong `database/README.md` và quy ước ở `docs/domain-contract.md`.
-- Không cộng xu, XP hoặc streak trước RULE-01.
-- Hạn chế kiểm thử trong môi trường bàn giao: container không có Maven và không có kết nối để tải dependency; cần chạy `mvn clean verify` trong IntelliJ sau khi Reload Maven. Bộ test `StudyTimePolicyTest` đã được thêm, cùng test JS hiện hữu cần chạy bằng Node.
