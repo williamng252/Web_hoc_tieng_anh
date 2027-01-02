@@ -724,7 +724,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | … | Chưa nhận | … |
+| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · docs/business-rules.md; bộ ví dụ kỳ vọng
 
@@ -754,8 +754,8 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | … | Chưa nhận | … |
-| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | Nhựt QUân | Đang làm | … |
+| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
 
 **File liên quan** · VocabularyServlet; VocabularyService; VocabularyDB; views/vocabulary/
 
@@ -783,8 +783,8 @@ M2 · Hoàn thiện chức năng · P1 · 5 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| VOC-02-FE | Dựng màn ôn thẻ. Hiển thị thẻ đến hạn, gửi phản hồi và báo khi đã ôn hết. | … | Chưa nhận | … |
-| VOC-02-BE | Tính lịch ôn và cập nhật thẻ. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| VOC-02-FE | Dựng màn ôn thẻ. Hiển thị thẻ đến hạn, gửi phản hồi và báo khi đã ôn hết. | Thành Huy | Đang làm | … |
+| VOC-02-BE | Tính lịch ôn và cập nhật thẻ. Đáp ứng các điều kiện phía server trong checklist của story. | Thành Huy | Đang làm | … |
 
 **File liên quan** · VocabularyReviewServlet; VocabularyService; VocabularyDB; views/vocabulary/review.jsp
 
