@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -157,11 +158,30 @@ public final class PracticeService {
             }
 
             if (attempt.isStudyActive()) {
-                attempt.setStudySeconds(attempt.getStudySeconds()
-                        + StudyTimePolicy.secondsToAdd(attempt.getStudyLastHeartbeatAt(), now));
+                Instant previousHeartbeat = attempt.getStudyLastHeartbeatAt();
+                if (previousHeartbeat == null || now.isBefore(previousHeartbeat)) {
+                    // Khôi phục mốc nếu dữ liệu cũ thiếu mốc hoặc đồng hồ hệ thống bị lùi.
+                    attempt.setStudyLastHeartbeatAt(now);
+                } else {
+                    Duration elapsed = Duration.between(previousHeartbeat, now);
+                    if (elapsed.toMillis() > StudyTimePolicy.MAX_HEARTBEAT_GAP_SECONDS * 1_000L) {
+                        // Khoảng heartbeat đã timeout: không tính thời gian gián đoạn,
+                        // bắt đầu một khoảng theo dõi mới từ thời điểm hiện tại.
+                        attempt.setStudyLastHeartbeatAt(now);
+                    } else {
+                        long secondsToAdd = StudyTimePolicy.secondsToAdd(previousHeartbeat, now);
+                        if (secondsToAdd > 0) {
+                            attempt.setStudySeconds(attempt.getStudySeconds() + secondsToAdd);
+                            // Chỉ tiến mốc theo số giây đã ghi nhận, không nhảy đến 'now'.
+                            // Phần mili giây còn dư được giữ lại cho heartbeat kế tiếp.
+                            attempt.setStudyLastHeartbeatAt(previousHeartbeat.plusSeconds(secondsToAdd));
+                        }
+                    }
+                }
+            } else {
+                attempt.setStudyLastHeartbeatAt(now);
             }
             attempt.setStudyActive(true);
-            attempt.setStudyLastHeartbeatAt(now);
             return new StudyTimeState(attempt.getStudySeconds(), true);
         });
     }
