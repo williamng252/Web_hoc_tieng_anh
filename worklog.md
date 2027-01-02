@@ -685,9 +685,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | … | Chưa nhận | … |
-| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
-| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | … | Chưa nhận | … |
+| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | Xuân Nhật | Chưa nhận | … |
+| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Chưa nhận | … |
+| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | … | Chưa nhận | Xuân Nhật |
 
 **File liên quan** · UI/Servlet/Service/DAO của luồng MVP; docs/test-results.md
 
