@@ -656,8 +656,8 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| PRA-06-FE | Làm trang kết quả và lịch sử. Hiển thị điểm, thời gian và từng lần học lại từ dữ liệu server. | … | Chưa nhận | … |
-| PRA-06-BE | Chốt kết quả và truy vấn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | … | Chưa nhận | … |
+| PRA-06-FE | Làm trang kết quả và lịch sử. Hiển thị điểm, thời gian và từng lần học lại từ dữ liệu server. | Nhựt Quân | Hoàn Thành | … |
+| PRA-06-BE | Chốt kết quả và truy vấn lịch sử. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Hoàn Thành | … |
 
 **File liên quan** · AttemptCompleteServlet; ResultServlet; HistoryServlet; PracticeService; views/practice/
 
