@@ -76,6 +76,11 @@ public class UiPreviewServlet extends HttpServlet {
             return;
         }
 
+        if ("history".equals(screen)) {
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/attempts/history"));
+            return;
+        }
+
         if ("practice".equals(screen)) {
             response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/practice-demo"));
             return;
