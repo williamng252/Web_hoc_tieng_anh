@@ -1087,13 +1087,3 @@ M3 · Kiểm thử và bàn giao · P1 · 5 giờ dự kiến cho cả story
 - [ ] Bộ bàn giao mở được, có dữ liệu demo phù hợp và không chứa mật khẩu production.
 
 Một người điều phối tài liệu, tất cả thành viên tự viết/kiểm tra phần mình làm. Nếu nhóm chốt chỉ demo local thì điều chỉnh phụ thuộc OPS-02.
-
-
-## Bàn giao triển khai PRA-06 — 02/01/2027
-
-- Thêm server completion với khóa `PESSIMISTIC_WRITE`, kiểm tra mọi token từ `AttemptAnswer` của mọi playable segment, đối chiếu token gốc và nguồn `CORRECT`/`HINT`; chốt kết quả idempotent.
-- Thêm `ResultServlet`, `HistoryServlet`, DTO cho kết quả/lịch sử và hai trang JSP lấy dữ liệu server. Lịch sử phân biệt mỗi attempt; chỉ attempt completed mới có điểm.
-- Thêm `AttemptTimeServlet` và time policy: heartbeat 10 giây, cửa sổ tương tác 20 giây, timeout interval server 30 giây; hidden/blur/pagehide gửi PAUSE. Không nhận thời lượng/timestamp client.
-- Thêm migration cho database PRA-05 hiện hữu; database trống nhận cột qua JPA. Đã bổ sung hướng dẫn nâng cấp trong `database/README.md` và quy ước ở `docs/domain-contract.md`.
-- Không cộng xu, XP hoặc streak trước RULE-01.
-- Hạn chế kiểm thử trong môi trường bàn giao: container không có Maven và không có kết nối để tải dependency; cần chạy `mvn clean verify` trong IntelliJ sau khi Reload Maven. Bộ test `StudyTimePolicyTest` đã được thêm, cùng test JS hiện hữu cần chạy bằng Node.
