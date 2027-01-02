@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import vn.edu.hcmute.englishweb.business.Lesson;
 import vn.edu.hcmute.englishweb.data.DBUtil;
 import vn.edu.hcmute.englishweb.data.LessonDB;
@@ -39,16 +41,34 @@ public class LessonListServlet extends HttpServlet {
         String selectedTopic = topic == null ? "" : topic.strip();
         String selectedLevel = level == null ? "" : level.strip().toUpperCase(Locale.ROOT);
 
+        String search = parameter(request, "q");
+        String author = parameter(request, "author");
+        String duration = option(request, "duration", Set.of("short", "medium", "long"));
+        String subtitles = option(request, "subtitles", Set.of("with", "without"));
+        String sort = option(request, "sort", Set.of("oldest", "shortest", "longest", "title"));
         LibraryData data = transactions.run(manager -> new LibraryData(
-                lessonDB.findCommunityLessons(manager, selectedTopic, selectedLevel),
+                lessonDB.findCommunityLessons(manager, selectedTopic, selectedLevel, search, author,
+                        duration, subtitles, sort),
                 lessonDB.findDistinctTopics(manager)));
 
+        Map.of("q", search, "author", author, "duration", duration, "subtitles", subtitles,
+                "sort", sort).forEach(request::setAttribute);
         request.setAttribute("lessons", data.lessons());
         request.setAttribute("topics", data.topics());
         request.setAttribute("levels", LEVELS);
         request.setAttribute("selectedTopic", selectedTopic);
         request.setAttribute("selectedLevel", selectedLevel);
         getServletContext().getRequestDispatcher(VIEW).forward(request, response);
+    }
+
+    private static String parameter(HttpServletRequest request, String name) {
+        String value = request.getParameter(name);
+        return value == null ? "" : value.strip();
+    }
+
+    private static String option(HttpServletRequest request, String name, Set<String> options) {
+        String value = parameter(request, name);
+        return options.contains(value) ? value : "";
     }
 
     private record LibraryData(List<Lesson> lessons, List<String> topics) {
