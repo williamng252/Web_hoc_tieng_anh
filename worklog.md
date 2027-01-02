@@ -724,7 +724,7 @@ M2 · Hoàn thiện chức năng · P1 · 3 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | Nhựt Quân | Đang làm | … |
+| RULE-01-DESIGN | Chốt luật streak, khiên, xu, pet và lịch ôn. Bàn giao theo checklist bên dưới. | Nhựt Quân | Có bản nháp 0.1, chờ nhóm review | … |
 
 **File liên quan** · docs/business-rules.md; bộ ví dụ kỳ vọng
 
@@ -754,8 +754,8 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | Nhựt QUân | Đang làm | … |
-| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đang làm | … |
+| VOC-01-FE | Làm form và danh sách thẻ từ. Lưu từ từ câu vừa nghe, sửa nghĩa và xác nhận xóa trên danh sách cá nhân. | Nhựt Quân | Đã triển khai local, chờ kiểm thử tích hợp/review | … |
+| VOC-01-BE | Lưu và quản lý thẻ theo chủ sở hữu. Đáp ứng các điều kiện phía server trong checklist của story. | Nhựt Quân | Đã triển khai local, chờ kiểm thử tích hợp/review | … |
 
 **File liên quan** · VocabularyServlet; VocabularyService; VocabularyDB; views/vocabulary/
 
@@ -881,6 +881,14 @@ M2 · Hoàn thiện chức năng · P1 · 6 giờ dự kiến cho cả story
 - [ ] Level, XP và coins tồn tại sau restart; không âm.
 - [ ] User không tự gửi coins/XP để sửa số dư.
 - [ ] Không thêm shop, thức ăn hoặc tiến hóa phức tạp ngoài luật nhóm.
+
+### Bàn giao RULE-01 và VOC-01 (02/01/2027) — Nhựt Quân
+
+- **RULE-01:** thêm `docs/business-rules.md` phiên bản `0.1-draft`. Tài liệu có bảng quy tắc, ví dụ cùng ngày/ngày kế tiếp/nghỉ 1–3 ngày với 0/1/2 khiên, bộ đếm khi kho đầy, request gửi lại, đề xuất xu/XP/pet và lịch ôn. Những nội dung chưa có trong CORE-01 được ghi rõ là đề xuất chờ nhóm duyệt; chưa thêm code GAM-01/02/03 hoặc VOC-02.
+- **VOC-01-BE:** thêm `VocabularyServlet`, `VocabularyService`, `VocabularyDB`, DTO. User ID luôn lấy từ `currentUserId`; truy vấn đọc/sửa/xóa lọc theo `userId`; cập nhật/xóa khóa thẻ trong transaction; nguồn câu và từ lấy từ segment của attempt thuộc user, chỉ được dùng khi toàn bộ token đã được lưu trong `AttemptAnswer`.
+- **VOC-01-FE:** thêm trang danh sách, form lưu từ/cụm từ từ đoạn đã luyện, sửa nghĩa và xác nhận xóa; thay link prototype bằng route `/vocabulary`; thêm nút lưu vào màn luyện nghe khi segment hoàn tất. JSP dùng `c:out`/`fn:escapeXml`; có kiểm tra cụm từ liên tiếp trong transcript.
+- Không thêm quan hệ/danh sách `VocabularyCard` vào `User`, không thay đổi schema và không trao xu/XP/streak. Thẻ mới ở `reviewLevel = 0`, `nextReviewDate = null`; lịch ôn chờ VOC-02 sau khi RULE-01 được duyệt.
+- Thêm `docs/voc-01-test-checklist.md` và `VocabularyTextRulesTest`. Bộ test JavaScript hiện có chạy đạt 9/9. Chưa chạy `mvn verify` hoặc test JPA/PostgreSQL/Tomcat trong môi trường tạo file vì không có lệnh Maven; các ca tích hợp hai user/ownership/CSRF vẫn cần chạy theo checklist.
 
 ## Epic 6 · Quản trị website
 

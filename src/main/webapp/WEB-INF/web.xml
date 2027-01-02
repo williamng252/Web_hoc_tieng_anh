@@ -26,6 +26,7 @@
         <url-pattern>/admin/*</url-pattern>
         <url-pattern>/api/*</url-pattern>
         <url-pattern>/attempts/*</url-pattern>
+        <url-pattern>/vocabulary</url-pattern>
         <url-pattern>/vocabulary/*</url-pattern>
         <url-pattern>/logout</url-pattern>
         <url-pattern>/lessons/create</url-pattern>
