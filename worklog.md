@@ -685,9 +685,9 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 | Mã task | Việc bàn giao | Người nhận | Trạng thái | PR |
 |---|---|---|---|---|
-| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | Xuân Nhật | Chưa nhận | … |
-| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Chưa nhận | … |
-| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | … | Chưa nhận | Xuân Nhật |
+| INT-01-FE | Nối player với API thật. Gửi đáp án, hiển thị phản hồi và khôi phục màn luyện sau refresh. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
+| INT-01-BE | Đối chiếu và sửa hợp đồng API trên dữ liệu thật. Đáp ứng các điều kiện phía server trong checklist của story. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
+| INT-01-QA | Chạy kịch bản hai tài khoản trên Tomcat và PostgreSQL, ghi kết quả sau khi khởi động lại. | Xuân Nhật | Đã kiểm thử local; chờ review | … |
 
 **File liên quan** · UI/Servlet/Service/DAO của luồng MVP; docs/test-results.md
 
@@ -695,9 +695,15 @@ M1 · MVP luyện nghe · P0 · 6 giờ dự kiến cho cả story
 
 **Nghiệm thu story**
 
-- [ ] Luồng hoàn chỉnh chạy trên Tomcat 10.1 + PostgreSQL, không dùng dữ liệu giả ở UI.
-- [ ] Có ghi kết quả thử và cách tái hiện, kể cả kiểm tra sau restart.
-- [ ] Main có bản MVP chạy được trước khi ưu tiên hiệu ứng pet hoặc chức năng mở rộng.
+- [x] Luồng luyện bài thật chạy trên Tomcat 10.1 + PostgreSQL, dùng lesson/SRT và kết quả từ database; khu vực prototype riêng vẫn còn để tham khảo.
+- [x] Có ghi kết quả thử và cách tái hiện, kể cả kiểm tra sau restart.
+- [ ] Main có bản MVP chạy được trước khi ưu tiên hiệu ứng pet hoặc chức năng mở rộng. Chờ review, merge và kiểm tra trên main.
+
+**Kiểm thử tích hợp local (02/01/2027)** · Nhánh `feat/int-01`, PostgreSQL 17 database sạch tách riêng, Tomcat 10.1.61; `DB_SCHEMA_ACTION=init`, `DB_SEED_DEMO=false`, thư mục SRT riêng. User A đăng video YouTube và SRT ba đoạn; user B tìm bài theo chủ đề/trình độ, mở chi tiết và tạo lượt. Nhập sai giữ cursor, nhập đúng từng đoạn, khôi phục tiến độ, hoàn thành và xem điểm 100%; user A không được xem lượt của B; học lại tạo attempt khác. Restart Tomcat với `DB_SCHEMA_ACTION=validate`, đăng nhập lại B: bài đăng, lịch sử và kết quả vẫn còn. Kiểm tra trên Chromium với tài khoản thử bổ sung: nhập đúng đoạn đầu, refresh giữ tiến độ, dùng gợi ý hai đoạn còn lại và kết quả 33,33% (2/6 từ đúng, 4 từ gợi ý). Video kiểm thử và câu SRT chỉ dùng kiểm tra kỹ thuật, không khẳng định lời SRT khớp nội dung video.
+
+**Sửa tích hợp** · Link Luyện nghe dẫn tới thư viện thật để chọn bài; lịch sử trên trang chủ/footer và alias cũ dẫn đến lịch sử thật. Bỏ thẻ bài mẫu và thanh preview khỏi trang chủ. `/practice-demo` vẫn là đường dẫn fixture riêng. `mvn verify` đạt (các test database cần biến môi trường riêng bị bỏ qua); `node --test src/test/js/dictation-player.test.cjs` đạt 9/9. Chưa kết luận hoàn thành trên main.
+
+**Tái hiện thủ công** · Dùng database PostgreSQL sạch riêng và thư mục upload ngoài webroot, đặt `DB_SCHEMA_ACTION=init`, `DB_SEED_DEMO=false`, chạy Tomcat. Đăng ký A và B; A đăng YouTube URL hợp lệ cùng SRT ít nhất 3 đoạn và xem trước trước khi lưu. B đăng nhập, vào Thư viện, lọc và mở bài A; bấm bắt đầu, nhập từng đoạn và thử refresh giữa lượt; hoàn thành, xem điểm/lịch sử rồi luyện lại. Dừng Tomcat, chạy lại với `DB_SCHEMA_ACTION=validate`, đăng nhập B và kiểm tra lại bài, lịch sử, kết quả. Với database đã có dữ liệu, áp dụng migration PRA-06 trước khi chạy bản này.
 
 ## Epic 5 · Ôn từ và duy trì thói quen học
 

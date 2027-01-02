@@ -23,8 +23,7 @@ public class HomeServlet extends HttpServlet {
 
         request.setAttribute("pageTitle", "ListenLab | Luyện nghe và chép chính tả tiếng Anh");
         request.setAttribute("activePage", "home");
-        request.setAttribute("previewMode", Boolean.TRUE);
-        request.setAttribute("guestPreview", Boolean.TRUE);
+        request.setAttribute("previewMode", Boolean.FALSE);
 
         request.getRequestDispatcher("/WEB-INF/views/home.jsp").forward(request, response);
     }
