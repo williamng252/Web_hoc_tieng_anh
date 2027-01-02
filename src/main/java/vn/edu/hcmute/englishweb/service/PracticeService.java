@@ -1,9 +1,20 @@
 package vn.edu.hcmute.englishweb.service;
 
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.UUID;
@@ -18,9 +29,12 @@ import vn.edu.hcmute.englishweb.data.DBUtil;
 import vn.edu.hcmute.englishweb.data.LessonDB;
 import vn.edu.hcmute.englishweb.data.SegmentDB;
 import vn.edu.hcmute.englishweb.dto.GradingResult;
+import vn.edu.hcmute.englishweb.dto.PracticeHistoryItem;
 import vn.edu.hcmute.englishweb.dto.PracticeProgress;
+import vn.edu.hcmute.englishweb.dto.PracticeResult;
 import vn.edu.hcmute.englishweb.dto.PracticeResume;
 import vn.edu.hcmute.englishweb.dto.PracticeStart;
+import vn.edu.hcmute.englishweb.dto.StudyTimeState;
 import vn.edu.hcmute.englishweb.util.YouTubeUrlParser;
 
 public final class PracticeService {
@@ -30,9 +44,17 @@ public final class PracticeService {
     private final AttemptDB attempts = new AttemptDB();
     private final AttemptAnswerDB answers = new AttemptAnswerDB();
     private final AnswerGradingService grading = new AnswerGradingService();
+    private final Clock clock;
+    private static final ZoneId DISPLAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public PracticeService(DBUtil database) {
+        this(database, Clock.systemUTC());
+    }
+
+    PracticeService(DBUtil database, Clock clock) {
         transactions = new Transactions(database);
+        this.clock = Objects.requireNonNull(clock);
     }
 
     public PracticeStart start(String sessionUserId, String lessonId) {
@@ -104,6 +126,232 @@ public final class PracticeService {
             return new PracticeResume(lesson.getId(), videoId, state);
         });
     }
+
+
+    public enum StudyTimeAction { START, HEARTBEAT, PAUSE }
+
+    /**
+     * Ghi nhận trạng thái học bằng giờ server. Request chỉ mang START/HEARTBEAT/PAUSE,
+     * không được gửi số giây hoặc timestamp để cộng vào kết quả.
+     */
+    public StudyTimeState updateStudyTime(String sessionUserId, String attemptId, StudyTimeAction action) {
+        UUID userId = parseId(sessionUserId, 401, "LOGIN_REQUIRED", "Vui lòng đăng nhập lại.");
+        UUID requestedAttempt = parseId(attemptId, 400, "INVALID_ATTEMPT_ID", "Mã lượt luyện không hợp lệ.");
+        if (action == null) {
+            throw new PracticeFailure(400, "INVALID_TIME_ACTION", "Trạng thái đồng hồ học không hợp lệ.");
+        }
+        return transactions.run(manager -> {
+            ListeningAttempt attempt = attempts.findOwnedForUpdate(manager, requestedAttempt, userId)
+                    .orElseThrow(() -> new PracticeFailure(404, "ATTEMPT_NOT_FOUND", "Không tìm thấy lượt luyện."));
+            if (attempt.isCompleted()) {
+                return new StudyTimeState(attempt.getStudySeconds(), false);
+            }
+
+            Instant now = Instant.now(clock);
+            if (action == StudyTimeAction.PAUSE) {
+                closeStudyInterval(attempt, now);
+                return new StudyTimeState(attempt.getStudySeconds(), false);
+            }
+
+            if (action == StudyTimeAction.HEARTBEAT && !attempt.isStudyActive()) {
+                return new StudyTimeState(attempt.getStudySeconds(), false);
+            }
+
+            if (attempt.isStudyActive()) {
+                Instant previousHeartbeat = attempt.getStudyLastHeartbeatAt();
+                if (previousHeartbeat == null || now.isBefore(previousHeartbeat)) {
+                    // Khôi phục mốc nếu dữ liệu cũ thiếu mốc hoặc đồng hồ hệ thống bị lùi.
+                    attempt.setStudyLastHeartbeatAt(now);
+                } else {
+                    Duration elapsed = Duration.between(previousHeartbeat, now);
+                    if (elapsed.toMillis() > StudyTimePolicy.MAX_HEARTBEAT_GAP_SECONDS * 1_000L) {
+                        // Khoảng heartbeat đã timeout: không tính thời gian gián đoạn,
+                        // bắt đầu một khoảng theo dõi mới từ thời điểm hiện tại.
+                        attempt.setStudyLastHeartbeatAt(now);
+                    } else {
+                        long secondsToAdd = StudyTimePolicy.secondsToAdd(previousHeartbeat, now);
+                        if (secondsToAdd > 0) {
+                            attempt.setStudySeconds(attempt.getStudySeconds() + secondsToAdd);
+                            // Chỉ tiến mốc theo số giây đã ghi nhận, không nhảy đến 'now'.
+                            // Phần mili giây còn dư được giữ lại cho heartbeat kế tiếp.
+                            attempt.setStudyLastHeartbeatAt(previousHeartbeat.plusSeconds(secondsToAdd));
+                        }
+                    }
+                }
+            } else {
+                attempt.setStudyLastHeartbeatAt(now);
+            }
+            attempt.setStudyActive(true);
+            return new StudyTimeState(attempt.getStudySeconds(), true);
+        });
+    }
+
+    /** Chốt một lượt duy nhất sau khi tự xác minh từng từ đã lưu trong mọi đoạn. */
+    public PracticeResult complete(String sessionUserId, String attemptId) {
+        UUID userId = parseId(sessionUserId, 401, "LOGIN_REQUIRED", "Vui lòng đăng nhập lại.");
+        UUID requestedAttempt = parseId(attemptId, 400, "INVALID_ATTEMPT_ID", "Mã lượt luyện không hợp lệ.");
+        return transactions.run(manager -> {
+            ListeningAttempt attempt = attempts.findOwnedWithLessonForUpdate(manager, requestedAttempt, userId)
+                    .orElseThrow(() -> new PracticeFailure(404, "ATTEMPT_NOT_FOUND", "Không tìm thấy lượt luyện."));
+
+            // Idempotent: một request hoàn thành lặp chỉ đọc lại kết quả đã chốt, không ghi lại thời gian/điểm.
+            if (attempt.isCompleted()) {
+                return toPracticeResult(attempt);
+            }
+
+            List<PlayableSegment> playable = playableSegments(
+                    segments.findByLessonId(manager, attempt.getLesson().getId()), grading);
+            CompletionCounts counts = verifyAllWordsProcessed(manager, attempt, playable);
+            if (counts.total() != attempt.getTotalWordCount()) {
+                throw new PracticeFailure(409, "ATTEMPT_TOTAL_MISMATCH",
+                        "Tổng số từ của lượt luyện không còn khớp với dữ liệu đã lưu.");
+            }
+
+            Instant now = Instant.now(clock);
+            closeStudyInterval(attempt, now);
+            // Reconcile aggregate counters from persisted per-word sources, never from client input.
+            attempt.setCorrectWordCount(counts.correct());
+            attempt.setRevealedWordCount(counts.hinted());
+            attempt.setCompletedAtInstant(now);
+            attempt.setCompleted(true);
+            return toPracticeResult(attempt);
+        });
+    }
+
+    /** Kết quả chỉ được xem khi attempt đã hoàn thành và thuộc user trong session. */
+    public PracticeResult result(String sessionUserId, String attemptId) {
+        UUID userId = parseId(sessionUserId, 401, "LOGIN_REQUIRED", "Vui lòng đăng nhập lại.");
+        UUID requestedAttempt = parseId(attemptId, 400, "INVALID_ATTEMPT_ID", "Mã lượt luyện không hợp lệ.");
+        return transactions.run(manager -> {
+            ListeningAttempt attempt = attempts.findOwnedWithLesson(manager, requestedAttempt, userId)
+                    .orElseThrow(() -> new PracticeFailure(404, "ATTEMPT_NOT_FOUND", "Không tìm thấy lượt luyện."));
+            if (!attempt.isCompleted()) {
+                throw new PracticeFailure(409, "ATTEMPT_NOT_COMPLETED", "Lượt luyện này chưa hoàn thành.");
+            }
+            return toPracticeResult(attempt);
+        });
+    }
+
+    /** Lịch sử chỉ chứa các attempt của user hiện tại; các lần học lại không bị gộp. */
+    public List<PracticeHistoryItem> history(String sessionUserId) {
+        UUID userId = parseId(sessionUserId, 401, "LOGIN_REQUIRED", "Vui lòng đăng nhập lại.");
+        return transactions.run(manager -> attempts.findHistoryByUser(manager, userId).stream()
+                .map(this::toHistoryItem)
+                .toList());
+    }
+
+    private CompletionCounts verifyAllWordsProcessed(EntityManager manager, ListeningAttempt attempt,
+                                                       List<PlayableSegment> playable) {
+        Map<String, AttemptAnswer> saved = new HashMap<>();
+        for (AttemptAnswer answer : answers.findByAttempt(manager, UUID.fromString(attempt.getId()))) {
+            String segmentId = answer.getSegment().getId();
+            if (saved.put(segmentId, answer) != null) {
+                throw new PracticeFailure(409, "DUPLICATE_SEGMENT_ANSWER", "Dữ liệu đáp án của lượt luyện không hợp lệ.");
+            }
+        }
+
+        int correct = 0;
+        int hinted = 0;
+        int total = 0;
+        for (PlayableSegment segment : playable) {
+            List<String> words = segment.words();
+            total += words.size();
+            AttemptAnswer answer = saved.remove(segment.source().getId());
+            if (answer == null || answer.getCurrentWordIndex() != words.size()) {
+                throw incompleteAttempt();
+            }
+            Map<Integer, AttemptAnswer.OpenedWord> opened = answer.getOpenedWords();
+            if (opened.size() != words.size()) {
+                throw incompleteAttempt();
+            }
+            int hintedInSegment = 0;
+            for (int index = 0; index < words.size(); index++) {
+                AttemptAnswer.OpenedWord word = opened.get(index);
+                if (word == null || !words.get(index).equals(word.getText()) || word.getSource() == null) {
+                    throw new PracticeFailure(409, "INVALID_SAVED_ANSWER",
+                            "Dữ liệu từng từ không khớp với phụ đề của lượt luyện.");
+                }
+                if (word.getSource() == AttemptAnswer.Source.CORRECT) {
+                    correct++;
+                } else if (word.getSource() == AttemptAnswer.Source.HINT) {
+                    hinted++;
+                    hintedInSegment++;
+                }
+            }
+            if (answer.getRevealedWordCount() != hintedInSegment) {
+                throw new PracticeFailure(409, "INVALID_SAVED_ANSWER",
+                        "Bộ đếm gợi ý của đoạn không khớp với dữ liệu từng từ.");
+            }
+        }
+        if (!saved.isEmpty() || total != correct + hinted) {
+            throw new PracticeFailure(409, "INVALID_SAVED_ANSWER",
+                    "Dữ liệu đáp án của lượt luyện không nhất quán.");
+        }
+        return new CompletionCounts(correct, hinted, total);
+    }
+
+    private static PracticeFailure incompleteAttempt() {
+        return new PracticeFailure(409, "ATTEMPT_INCOMPLETE",
+                "Bạn cần xử lý hết tất cả từ trong mọi đoạn trước khi hoàn thành lượt luyện.");
+    }
+
+    private static void closeStudyInterval(ListeningAttempt attempt, Instant now) {
+        if (attempt.isStudyActive()) {
+            attempt.setStudySeconds(attempt.getStudySeconds()
+                    + StudyTimePolicy.secondsToAdd(attempt.getStudyLastHeartbeatAt(), now));
+        }
+        attempt.setStudyActive(false);
+        attempt.setStudyLastHeartbeatAt(null);
+    }
+
+    private PracticeResult toPracticeResult(ListeningAttempt attempt) {
+        String score = scoreLabel(attempt.getCorrectWordCount(), attempt.getTotalWordCount());
+        return new PracticeResult(attempt.getId(), attempt.getLesson().getId(), attempt.getLesson().getTitle(),
+                formatUtc(attempt.getStartedAt()), formatUtc(attempt.getCompletedAt()),
+                attempt.getCorrectWordCount(), attempt.getRevealedWordCount(), attempt.getTotalWordCount(),
+                score, attempt.getStudySeconds(), formatDuration(attempt.getStudySeconds()));
+    }
+
+    private PracticeHistoryItem toHistoryItem(ListeningAttempt attempt) {
+        int processed = attempt.getCorrectWordCount() + attempt.getRevealedWordCount();
+        return new PracticeHistoryItem(attempt.getId(), attempt.getLesson().getId(), attempt.getLesson().getTitle(),
+                formatUtc(attempt.getStartedAt()), formatUtc(attempt.getCompletedAt()), attempt.isCompleted(),
+                attempt.getCorrectWordCount(), attempt.getRevealedWordCount(), attempt.getTotalWordCount(),
+                attempt.isCompleted() ? scoreLabel(attempt.getCorrectWordCount(), attempt.getTotalWordCount()) : null,
+                attempt.getStudySeconds(), formatDuration(attempt.getStudySeconds()),
+                processed + " / " + attempt.getTotalWordCount() + " từ");
+    }
+
+    private static String scoreLabel(int correct, int total) {
+        if (total <= 0) {
+            return "0.00";
+        }
+        return BigDecimal.valueOf(correct).multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private static String formatUtc(LocalDateTime utc) {
+        if (utc == null) {
+            return "—";
+        }
+        return utc.toInstant(ZoneOffset.UTC).atZone(DISPLAY_ZONE).format(DATE_TIME_FORMAT);
+    }
+
+    private static String formatDuration(long seconds) {
+        long safe = Math.max(0, seconds);
+        long hours = safe / 3600;
+        long minutes = (safe % 3600) / 60;
+        long remaining = safe % 60;
+        if (hours > 0) {
+            return String.format("%d giờ %02d phút %02d giây", hours, minutes, remaining);
+        }
+        if (minutes > 0) {
+            return String.format("%d phút %02d giây", minutes, remaining);
+        }
+        return remaining + " giây";
+    }
+
+    private record CompletionCounts(int correct, int hinted, int total) { }
 
     private static int clampSegmentIndex(int index, int size) {
         if (index < 0 || index >= size) {

@@ -68,6 +68,9 @@ function createSegmentPlayer(player, videoId, report, manualTimeline = false) {
       rate = value;
       applyRate();
     },
+    isPlaying() {
+      return playing && player.getPlayerState() === 1;
+    },
     onStateChange(state) {
       if (!segment || state !== player.getPlayerState()) return;
       if (state === 5) cued = true;
@@ -437,6 +440,14 @@ async function initPractice(root) {
   let lastTickAt;
   let followVideo = false;
   let pendingSeek;
+  const timeUrl = root.dataset.timeUrl;
+  const completeUrl = root.dataset.completeUrl;
+  let lastActivityAt = 0;
+  let timerActive = false;
+  let timeRequestInFlight = false;
+  let queuedTimeAction = null;
+  let timeHeartbeat;
+  const activityWindowMs = 20000;
 
   function draftWords() {
     const text = input.value.trim();
@@ -482,6 +493,13 @@ async function initPractice(root) {
     find("next").disabled = initialState
       ? !state || switching || state.currentSegmentIndex >= state.segments.length - 1
       : disabled || !state.segmentCompleted || state.completed;
+    const completeButton = find("complete");
+    if (completeButton) {
+      const allWordsOpened = Boolean(state)
+        && state.correctWordCount + state.revealedWordCount === state.totalWordCount;
+      completeButton.hidden = !initialState || !allWordsOpened || state.completed;
+      completeButton.disabled = disabled || !allWordsOpened || state.completed;
+    }
     const previous = find("previous");
     if (previous) previous.disabled = !state || switching || state.currentSegmentIndex === 0;
     const reset = find("reset");
@@ -493,6 +511,77 @@ async function initPractice(root) {
   }
 
   function current() { return state.segments[state.currentSegmentIndex]; }
+
+  function noteActivity() {
+    if (!initialState || state?.completed) return;
+    lastActivityAt = Date.now();
+    syncStudyTime();
+  }
+
+  function queueStudyTimeAction(action, keepalive = false) {
+    if (!initialState || !timeUrl || !state?.attemptId || state.completed) return;
+    queuedTimeAction = { action, keepalive };
+    if (!timeRequestInFlight) void drainStudyTimeQueue();
+  }
+
+  async function drainStudyTimeQueue() {
+    if (timeRequestInFlight || !queuedTimeAction) return;
+    timeRequestInFlight = true;
+    try {
+      while (queuedTimeAction) {
+        const next = queuedTimeAction;
+        queuedTimeAction = null;
+        const body = new URLSearchParams({ attemptId: state.attemptId, action: next.action });
+        try {
+          const response = await window.appFetch(timeUrl, {
+            method: "POST", body, keepalive: next.keepalive
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || "Không cập nhật được thời gian học.");
+          timerActive = Boolean(payload.active);
+        } catch (error) {
+          timerActive = false;
+          if (!next.keepalive) report(error.message || "Không cập nhật được thời gian học.");
+        }
+      }
+    } finally {
+      timeRequestInFlight = false;
+      if (queuedTimeAction) void drainStudyTimeQueue();
+    }
+  }
+
+  function shouldCountStudyTime() {
+    if (!initialState || !state || state.completed || document.visibilityState !== "visible") return false;
+    if (typeof document.hasFocus === "function" && !document.hasFocus()) return false;
+    const recentInteraction = Date.now() - lastActivityAt <= activityWindowMs;
+    return recentInteraction || Boolean(controls?.isPlaying());
+  }
+
+  function syncStudyTime() {
+    if (!initialState || !state || state.completed || !timeUrl) return;
+    const shouldCount = shouldCountStudyTime();
+    if (shouldCount) queueStudyTimeAction(timerActive ? "HEARTBEAT" : "START");
+    else if (timerActive) queueStudyTimeAction("PAUSE");
+  }
+
+  function startStudyTimeTracking() {
+    if (!initialState || !timeUrl) return;
+    const markEvents = ["pointerdown", "keydown", "input", "touchstart", "wheel"];
+    markEvents.forEach((name) => document.addEventListener(name, noteActivity, { passive: true }));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") {
+        queueStudyTimeAction("PAUSE", true);
+        clearInterval(timeHeartbeat);
+      } else {
+        syncStudyTime();
+        clearInterval(timeHeartbeat);
+        timeHeartbeat = setInterval(syncStudyTime, 10000);
+      }
+    });
+    window.addEventListener("blur", () => queueStudyTimeAction("PAUSE", true));
+    window.addEventListener("focus", syncStudyTime);
+    timeHeartbeat = setInterval(syncStudyTime, 10000);
+  }
 
   function timestamp(seconds) {
     const ms = Math.round(seconds * 1000);
@@ -835,6 +924,26 @@ async function initPractice(root) {
     find("next").addEventListener("click", () => chooseSegment(state.currentSegmentIndex + 1, true, true));
     find("word").addEventListener("click", () => { clearTimeout(gradeTimer); submitReal("WORD"); });
     find("segment").addEventListener("click", () => { clearTimeout(gradeTimer); submitReal("SEGMENT"); });
+    const completeButton = find("complete");
+    completeButton?.addEventListener("click", async () => {
+      if (busy || !state || state.completed
+          || state.correctWordCount + state.revealedWordCount !== state.totalWordCount) return;
+      busy = true;
+      setControls();
+      queueStudyTimeAction("PAUSE", true);
+      try {
+        const body = new URLSearchParams({ attemptId: state.attemptId });
+        const response = await window.appFetch(completeUrl, { method: "POST", body });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message || "Chưa thể hoàn thành lượt luyện.");
+        window.location.assign(payload.resultUrl);
+      } catch (error) {
+        feedback(error.message || "Chưa thể hoàn thành lượt luyện.", true);
+      } finally {
+        busy = false;
+        setControls();
+      }
+    });
   } else {
     find("word").addEventListener("click", () => mutate("WORD"));
     find("segment").addEventListener("click", () => mutate("SEGMENT"));
@@ -853,17 +962,21 @@ async function initPractice(root) {
   }
 
   const play = () => {
+    noteActivity();
     if (controls && !busy && !outsideSegment && !switching) playSegment(current());
   };
   find("play").addEventListener("click", play);
   find("replay").addEventListener("click", play);
   find("pause").addEventListener("click", () => {
+    noteActivity();
     clearTimeout(playbackTimer);
     controls?.pause();
+    syncStudyTime();
   });
   window.addEventListener("pagehide", () => {
     clearTimeout(playbackTimer);
     controls?.pause();
+    queueStudyTimeAction("PAUSE", true);
   });
 
   try {
@@ -886,6 +999,7 @@ async function initPractice(root) {
     return;
   }
 
+  startStudyTimeTracking();
   const videoId = state.youtubeVideoId;
   const videoLink = find("video-link");
   videoLink.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId);

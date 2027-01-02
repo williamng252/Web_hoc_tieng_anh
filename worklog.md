@@ -290,7 +290,7 @@ M1 · MVP luyện nghe · P0 · 5 giờ dự kiến cho cả story
 - [x] Sai mật khẩu không vào được tài khoản; thông báo lỗi chung không tiết lộ tài khoản tồn tại hay không.
 - [x] Logout hủy session; refresh trang chủ trở lại trạng thái khách, không ảnh hưởng phiên tài khoản khác.
 - [x] Refresh không làm đăng nhập lại hoặc tạo session người khác — đã kiểm thử HTTP và trực tiếp trên trình duyệt.
-- [x] Logout xong không truy cập được màn/API cần login 
+- [x] Logout xong không truy cập được màn/API cần login
 
 **Tích hợp AUTH-03 đã nghiệm thu (30/12/2026)** · AuthFilter, AdminFilter và CsrfFilter đã có và dùng đúng session key của AUTH-02. Login/logout dùng kiểm tra CSRF chung của filter. Đã kiểm thử hai phiên độc lập: đăng ký/login qua filter; đổi session ID/token; GET logout 405 khi đang login; logout thiếu/sai token 403 và giữ phiên; logout đúng token hủy phiên; route bảo vệ HTML/JSON/POST bị chặn sau logout và khi replay cookie cũ; USER không vào được route ADMIN; logout một phiên không ảnh hưởng phiên khác. Không cần sửa code production. Đã dọn đúng hai tài khoản thử cùng pet/streak. Toàn bộ checklist AUTH-02 đã đạt trong phạm vi kiểm thử ghi nhận; còn chờ review PR. Các ghi chú chờ AUTH-03 ngày 26/12 ở trên là lịch sử trước tích hợp, được thay thế bởi kết quả này. Chi tiết và cách chạy lại: [báo cáo AUTH-02](docs/auth-02-session.md).
 
@@ -1081,3 +1081,13 @@ M3 · Kiểm thử và bàn giao · P1 · 5 giờ dự kiến cho cả story
 - [ ] Bộ bàn giao mở được, có dữ liệu demo phù hợp và không chứa mật khẩu production.
 
 Một người điều phối tài liệu, tất cả thành viên tự viết/kiểm tra phần mình làm. Nếu nhóm chốt chỉ demo local thì điều chỉnh phụ thuộc OPS-02.
+
+
+## Bàn giao triển khai PRA-06 — 02/01/2027
+
+- Thêm server completion với khóa `PESSIMISTIC_WRITE`, kiểm tra mọi token từ `AttemptAnswer` của mọi playable segment, đối chiếu token gốc và nguồn `CORRECT`/`HINT`; chốt kết quả idempotent.
+- Thêm `ResultServlet`, `HistoryServlet`, DTO cho kết quả/lịch sử và hai trang JSP lấy dữ liệu server. Lịch sử phân biệt mỗi attempt; chỉ attempt completed mới có điểm.
+- Thêm `AttemptTimeServlet` và time policy: heartbeat 10 giây, cửa sổ tương tác 20 giây, timeout interval server 30 giây; hidden/blur/pagehide gửi PAUSE. Không nhận thời lượng/timestamp client.
+- Thêm migration cho database PRA-05 hiện hữu; database trống nhận cột qua JPA. Đã bổ sung hướng dẫn nâng cấp trong `database/README.md` và quy ước ở `docs/domain-contract.md`.
+- Không cộng xu, XP hoặc streak trước RULE-01.
+- Hạn chế kiểm thử trong môi trường bàn giao: container không có Maven và không có kết nối để tải dependency; cần chạy `mvn clean verify` trong IntelliJ sau khi Reload Maven. Bộ test `StudyTimePolicyTest` đã được thêm, cùng test JS hiện hữu cần chạy bằng Node.
