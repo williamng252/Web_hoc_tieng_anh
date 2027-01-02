@@ -372,3 +372,21 @@ Kiểm tra tính hợp lệ của dữ liệu mẫu không phải là chạy ki�
 ## LESS-01 / LESS-02 — Parser và đăng bài cộng đồng
 
 Các ca parser, validate metadata, upload storage và preview ticket có JUnit trong `src/test/java`. Luồng giao diện + PostgreSQL cần kiểm tra thủ công theo `INTELLIJ_SETUP_EPIC3.md`: một bài hợp lệ tạo một Lesson và đúng số ListeningSegment; SRT/URL lỗi hoặc request không có preview ticket không tạo dữ liệu; `created_by` phải bằng user trong session.
+
+
+### PRA-06 — Hoàn thành, kết quả và lịch sử
+
+| Mã | Kịch bản | Kết quả mong đợi |
+|---|---|---|
+| PRA06-01 | Hoàn thành khi còn từ chưa mở ở một đoạn bất kỳ | HTTP 409; attempt chưa completed; điểm/thời gian không chốt |
+| PRA06-02 | Xử lý các đoạn theo thứ tự bất kỳ rồi hoàn thành | Server xác minh toàn bộ segment và chốt một kết quả |
+| PRA06-03 | Gửi `completed=true` hoặc `score` từ trình duyệt | Không có API field tương ứng; server chỉ nhận attemptId và tính lại từ DB |
+| PRA06-04 | Mở từ bằng gợi ý | Tiến độ tăng, nhưng từ đó không được tính vào correctWordCount |
+| PRA06-05 | Hoàn thành cùng attempt nhiều lần | Cùng một kết quả đã chốt; không cộng lại thời gian/điểm |
+| PRA06-06 | User khác truy vấn attempt/result/history | Không đọc được attempt của user khác |
+| PRA06-07 | Học lại cùng lesson | Có attemptId mới và một dòng lịch sử riêng |
+| PRA06-08 | Restart ứng dụng sau khi hoàn thành | Result và history vẫn đọc từ PostgreSQL |
+| PRA06-09 | Tab hidden/blur hoặc pagehide | Client gửi PAUSE; server đóng active interval |
+| PRA06-10 | Heartbeat cách nhau quá 30 giây | Khoảng im lặng bị loại khỏi studySeconds |
+| PRA06-11 | Đang hoạt động và heartbeat hợp lệ | Server cộng khoảng giữa hai timestamp server, không dùng số giây client gửi |
+| PRA06-12 | Kiểm tra thưởng sau PRA-06 | Không tự cộng xu/XP/streak trước khi RULE-01 được chốt |

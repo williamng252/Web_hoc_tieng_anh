@@ -48,6 +48,12 @@ public class ListeningAttempt implements Serializable {
 
     @Column(name = "completed", nullable = false)
     private boolean completed;
+    @Column(name = "completed_at")
+    private Instant completedAt;
+    @Column(name = "study_active", nullable = false)
+    private boolean studyActive;
+    @Column(name = "study_last_heartbeat_at")
+    private Instant studyLastHeartbeatAt;
     @Column(name = "correct_word_count", nullable = false)
     private int correctWordCount;
     @Column(name = "total_word_count", nullable = false)
@@ -116,6 +122,38 @@ public class ListeningAttempt implements Serializable {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt == null ? null : LocalDateTime.ofInstant(completedAt, ZoneOffset.UTC);
+    }
+
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt == null ? null : completedAt.toInstant(ZoneOffset.UTC);
+    }
+
+    public Instant getCompletedAtInstant() {
+        return completedAt;
+    }
+
+    public void setCompletedAtInstant(Instant completedAt) {
+        this.completedAt = completedAt;
+    }
+
+    public boolean isStudyActive() {
+        return studyActive;
+    }
+
+    public void setStudyActive(boolean studyActive) {
+        this.studyActive = studyActive;
+    }
+
+    public Instant getStudyLastHeartbeatAt() {
+        return studyLastHeartbeatAt;
+    }
+
+    public void setStudyLastHeartbeatAt(Instant studyLastHeartbeatAt) {
+        this.studyLastHeartbeatAt = studyLastHeartbeatAt;
     }
 
     public int getCorrectWordCount() {

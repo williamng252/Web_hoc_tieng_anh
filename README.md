@@ -102,7 +102,7 @@ Trong Environment variables của cấu hình Run, thêm:
 | DB_SCHEMA_ACTION | init |
 | DB_SEED_DEMO | true |
 
-Chạy Maven Lifecycle **clean → verify**, cấu hình Before launch chạy Maven `process-classes`, rồi Run Smart Tomcat. Mở `/english-web/home`. `.env.example` chỉ là mẫu, không tự được Tomcat nạp.
+Chạy Maven Lifecycle **clean → verify**, cấu hình Before launch chạy Maven `process-classes`, rồi Run Smart Tomcat. Mở `/english-web/home`. Khi nâng cấp một database PRA-05 đang có dữ liệu, chạy migration `database/migrations/V20270102__pra06_attempt_results_and_study_time.sql` trước lần Run đầu tiên của PRA-06 (xem [database README](database/README.md)). `.env.example` chỉ là mẫu, không tự được Tomcat nạp.
 
 `init` tạo bảng từ Entity khi schema public trống, validate khi đã có bảng. Demo được nạp bằng JPA vào đủ 9 bảng khi dữ liệu nghiệp vụ còn trống; các lần restart giữ nguyên dữ liệu. Tài khoản/video demo chỉ phục vụ kiểm tra lưu trữ, xem giới hạn và số dòng mẫu trong README database.
 
@@ -192,7 +192,16 @@ transactions.run(em -> {
 Không cần migration database cho thay đổi này; schema vẫn dùng `attempt_answers` và `attempt_answer_words`. Xem [cách chạy nghiệm thu](database/README.md#7-nghiệm-thu-db-01--db-02-bằng-smart-tomcat).
 
 
-## 9. Epic 3 — Đăng bài nghe cộng đồng (LESS-01 / LESS-02)
+## 9. PRA-06 — hoàn thành lượt luyện, kết quả và lịch sử
+
+- `POST /attempts/complete` chỉ nhận `attemptId`. Server khóa attempt theo user trong session, đọc `AttemptAnswer`/`attempt_answer_words` của **mọi đoạn có từ luyện được**, xác minh mọi vị trí đã được xử lý và tự tính điểm. Client không được gửi `completed`, số từ đúng, tổng từ hoặc điểm.
+- Điểm là `CORRECT / TOTAL × 100`; từ có nguồn `HINT` không được tính. Đoạn được xử lý theo thứ tự bất kỳ; các lần luyện lại cùng bài là các attempt riêng.
+- `GET /attempts/result?attemptId=...` chỉ trả trang kết quả cho attempt đã hoàn thành và thuộc user hiện tại. `GET /attempts/history` chỉ liệt kê attempt của user trong session, sắp xếp mới nhất trước; attempt dang dở không hiển thị điểm.
+- `POST /attempts/time` chỉ nhận `START`, `HEARTBEAT` hoặc `PAUSE`; số giây và timestamp do server xác định. Client gửi heartbeat mỗi 10 giây khi tab hiển thị/có focus và đang tương tác gần đây (20 giây) hoặc trình phát đang phát; chuyển tab, mất focus hoặc rời trang thì gửi PAUSE. Server chỉ cộng một khoảng heartbeat tối đa 30 giây; khoảng dài hơn bị loại bỏ để tránh tính thời gian treo/timeout.
+- Nút hoàn thành chỉ là thao tác UI. Máy chủ vẫn kiểm tra toàn bộ đáp án đã lưu trước khi chốt. Gửi lại request sau khi hoàn thành trả đúng kết quả đã chốt, không cộng thời gian hoặc tính điểm lần nữa.
+- PRA-06 chỉ cung cấp `completedAt`, bộ đếm đúng/gợi ý/tổng và `studySeconds` làm đầu vào ổn định cho streak/xu. Không tự cộng xu, XP, pet hay streak trước khi RULE-01 được chốt.
+
+## 10. Epic 3 — Đăng bài nghe cộng đồng (LESS-01 / LESS-02)
 
 Các task Nhựt Quân đảm nhận gồm parser URL YouTube/SRT và luồng đăng bài nghe có preview:
 
@@ -202,6 +211,6 @@ Các task Nhựt Quân đảm nhận gồm parser URL YouTube/SRT và luồng đ
 - File SRT được lưu bằng tên UUID ở thư mục ngoài web root. Mặc định là `${user.home}/.listenlab/uploads`; có thể đặt `LESSON_UPLOAD_DIR`. Giới hạn là 2 MiB và 2.000 đoạn.
 - Navigation, CTA trang chủ, footer và menu preview dẫn đến form nghiệp vụ. URL cũ `/ui-preview?screen=upload` được chuyển hướng sang form thật để không mở nhầm input minh họa bị khóa.
 
-Xem [LESS-01](docs/less-01-parsers.md), [LESS-02](docs/less-02-upload.md), [hướng dẫn IntelliJ](INTELLIJ_SETUP_EPIC3.md) và [hướng dẫn branch/PR](GITHUB_PR_GUIDE.md). Không thay đổi schema vì Entity `Lesson` và `ListeningSegment` đã có từ Epic 2.
+Xem [LESS-01](docs/less-01-parsers.md), [LESS-02](docs/less-02-upload.md), [hướng dẫn IntelliJ PRA-06](README-INTELLIJ-PRA06.md) và [hướng dẫn branch/PR](GITHUB_PR_GUIDE.md). Không thay đổi schema vì Entity `Lesson` và `ListeningSegment` đã có từ Epic 2.
 
 **Giới hạn phạm vi:** LESS-03 (thư viện và chi tiết bài nghe động) do task khác đảm nhận. Phần này lưu bài vào PostgreSQL để LESS-03 sử dụng; việc bài mới xuất hiện trên màn thư viện động cần được tích hợp cùng LESS-03. `durationSeconds` suy ra từ timestamp kết thúc lớn nhất trong SRT và làm tròn lên; parser không kiểm tra video ID có tồn tại hoặc thời lượng thật trên YouTube.

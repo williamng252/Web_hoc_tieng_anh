@@ -47,7 +47,7 @@ projectJDK: "17" #(Applied in CI/CD pipeline)
 #  dependencyLicenses:
 #    failOnProhibited: true
 #    failOnUnknown: false
-  
+
 #Qodana supports other languages, for example, Python, JavaScript, TypeScript, Go, C#, PHP
 #For all supported languages see https://www.jetbrains.com/help/qodana/linters.html
 linter: jetbrains/qodana-jvm-community:2026.2

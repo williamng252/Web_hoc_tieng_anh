@@ -44,6 +44,11 @@ public class AttemptResumeServlet extends HttpServlet {
             PracticeResume resumed = practice.resume(user instanceof String id ? id : null,
                     request.getParameter("attemptId"));
             String payload = serialize(resumed);
+            if (!json && resumed.progress().completed()) {
+                response.sendRedirect(response.encodeRedirectURL(request.getContextPath()
+                        + "/attempts/result?attemptId=" + resumed.progress().attemptId()));
+                return;
+            }
             if (json) {
                 response.setStatus(HttpServletResponse.SC_OK);
                 response.setContentType("application/json;charset=UTF-8");

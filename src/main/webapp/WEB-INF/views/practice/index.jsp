@@ -7,7 +7,10 @@
 <c:url var="answerUrl" value="/attempts/answer" />
 <c:url var="segmentUrl" value="/attempts/segment" />
 <c:url var="hintUrl" value="/attempts/hint" />
-<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="pra05-resume-1" /></c:url>
+<c:url var="timeUrl" value="/attempts/time" />
+<c:url var="completeUrl" value="/attempts/complete" />
+<c:url var="historyUrl" value="/attempts/history" />
+<c:url var="playerJs" value="/assets/js/dictation-player.js"><c:param name="v" value="pra06-results-time-1" /></c:url>
 <c:url var="practiceCss" value="/assets/css/practice.css"><c:param name="v" value="workspace-4" /></c:url>
 <c:url var="typingSound" value="/assets/audio/practice-key.wav" />
 <c:url var="completionSound" value="/assets/audio/practice-complete.mp3" />
@@ -15,7 +18,7 @@
   <link rel="stylesheet" href="${practiceCss}" />
   <section class="practice-page practice-demo" data-practice data-state-url="${stateUrl}" data-answer-url="${answerUrl}" data-hint-url="${hintUrl}" data-segment-url="${segmentUrl}"
            data-typing-sound="${typingSound}" data-completion-sound="${completionSound}"
-           data-initial-state="<c:out value='${practiceStartJson}' />">
+           data-time-url="${timeUrl}" data-complete-url="${completeUrl}" data-initial-state="<c:out value='${practiceStartJson}' />">
     <div class="container practice-container">
       <div class="practice-top">
         <div>
@@ -30,6 +33,7 @@
             </c:otherwise>
           </c:choose>
         </div>
+        <c:if test="${not empty practiceStartJson}"><a class="text-link" href="${historyUrl}">Lịch sử luyện tập</a></c:if>
       </div>
       <div class="practice-layout">
         <section class="player-card practice-media" aria-label="Video bài nghe">
@@ -83,6 +87,7 @@
               <c:when test="${not empty practiceStartJson}">
                 <button type="button" class="button button--quiet button--small" data-previous disabled>Đoạn trước</button>
                 <button type="button" class="button button--primary button--small" data-next disabled>Tiếp theo</button>
+                <button type="button" class="button button--primary button--small" data-complete hidden disabled>Hoàn thành lượt luyện</button>
                 <c:if test="${not empty lessonId}">
                   <form method="post" action="${startAttemptUrl}" style="display:inline;">
                     <input type="hidden" name="csrfToken" value="${fn:escapeXml(sessionScope.csrfToken)}">

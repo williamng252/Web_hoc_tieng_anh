@@ -7997,4 +7997,3 @@ This is a sample listening sentence.
 2000
 01:06:38,000 --> 01:06:39,000
 This is a sample listening sentence.
-
